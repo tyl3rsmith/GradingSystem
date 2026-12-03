@@ -2,8 +2,9 @@ package services.impl;
 
 import database.ProfessorDAO;
 import model.Professor;
+import services.LoginManager;
 
-public class LoginManagerImpl implements services.LoginManager {
+public class LoginManagerImpl implements LoginManager {
 
     private ProfessorDAO professorDAO;
 
@@ -11,6 +12,7 @@ public class LoginManagerImpl implements services.LoginManager {
         this.professorDAO = professorDAO;
     }
 
+    @Override
     public Professor login(String username, String password) {
         if (username == null || username.isBlank() || password == null || password.isBlank()) {
             throw new IllegalArgumentException("Username and password must be provided.");
