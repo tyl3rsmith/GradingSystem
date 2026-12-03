@@ -1,5 +1,5 @@
 package csv;
 
-// Exports data to CSV files
+// Validates CSV structure and required fields
 public class CSVValidator {
 }

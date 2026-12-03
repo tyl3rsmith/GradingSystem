@@ -1,5 +1,7 @@
 package services;
 
+import model.Professor;
+
 public interface LoginManager {
-    public login();
+    public Professor login(String username, String password);
 }
