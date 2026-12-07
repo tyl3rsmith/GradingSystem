@@ -4,28 +4,31 @@ import database.ProfessorDAO;
 import model.Professor;
 import services.LoginManager;
 
-public class LoginManagerImpl implements LoginManager {
+import java.util.Objects;
 
-    private ProfessorDAO professorDAO;
+public class LoginManagerImpl implements LoginManager {
+    private final ProfessorDAO professorDAO;
 
     public LoginManagerImpl(ProfessorDAO professorDAO) {
-        this.professorDAO = professorDAO;
+        this.professorDAO = Objects.requireNonNull(professorDAO);
     }
 
     @Override
     public Professor login(String username, String password) {
-        if (username == null || username.isBlank() || password == null || password.isBlank()) {
-            throw new IllegalArgumentException("Username and password must be provided.");
+        if (username == null || username.isBlank()
+                || password == null || password.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Username and password are required."
+            );
         }
 
-        Professor professor = professorDAO.findByUsername(username);
+        Professor professor = professorDAO.findByUsername(username.trim());
 
-        if (professor == null) {
-            throw new IllegalArgumentException("Invalid credentials.");
-        }
-
-        if (professor == null || !professor.getPassword().equals(password)) {
-            throw new IllegalArgumentException("Invalid credentials.");
+        if (professor == null
+                || !Objects.equals(professor.getPassword(), password)) {
+            throw new IllegalArgumentException(
+                    "Invalid username or password."
+            );
         }
 
         return professor;

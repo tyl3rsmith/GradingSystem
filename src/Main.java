@@ -1,22 +1,18 @@
-import csv.CSVReader;
-import csv.CSVWriter;
+import database.impl.ProfessorDAOImpl;
+import services.LoginManager;
+import services.impl.LoginManagerImpl;
+import ui.DashboardFrame;
+import ui.LoginFrame;
+
+import javax.swing.SwingUtilities;
 
 void main() {
-    // todo
-    CSVReader csvReader = new CSVReader();
-    try {
-        List<String[]> data = csvReader.readCSV("src/data/roster.csv", true);
-        for (int i = 0; i < data.size(); i++) {
-            System.out.println(Arrays.toString(data.get(i)));
-        }
+    SwingUtilities.invokeLater(() -> {
+        LoginManager loginManager = new LoginManagerImpl(new ProfessorDAOImpl());
 
-        CSVWriter writer = new CSVWriter();
-        writer.writeCSV("src/data/exported_roster.csv", data);
+        LoginFrame loginFrame = new LoginFrame(loginManager, professor -> new DashboardFrame(professor).setVisible(true)
+        );
 
-        String[] header = {"student_name", "student_id", "email"};
-        writer.writeCSV("src/data/exported_roster_header.csv", data, header);
-    } catch (IOException e) {
-        e.printStackTrace();
-        System.exit(1);
-    }
+        loginFrame.setVisible(true);
+    });
 }

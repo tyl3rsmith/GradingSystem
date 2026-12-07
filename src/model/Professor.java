@@ -12,6 +12,8 @@ public class Professor {
         this.id = id;
         this.username = username;
         this.password = password;
+        this.firstName = firstName;
+        this.lastName = lastName;
     }
 
     public int getId() {
@@ -19,6 +21,7 @@ public class Professor {
     }
 
     public String getName() {
+
         return firstName + " " + lastName;
     }
 
