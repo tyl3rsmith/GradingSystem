@@ -55,6 +55,17 @@ public class DatabaseCheck {
                                 + " (username: " + rs.getString(3) + ")");
                     }
                 }
+
+                try (ResultSet rs = st.executeQuery(
+                        "SELECT * FROM professor")) {
+                    while (rs.next()){
+                        System.out.println("id: " + rs.getInt(1) +
+                                            "\nfirst name: " + rs.getString(2) +
+                                            "\nlast_name: " + rs.getString(3) +
+                                            "\nusername: " + rs.getString(4) +
+                                            "\npassword: " + rs.getString(5));
+                    }
+                }
             }
 
             System.out.println("\nSQLite is working.");

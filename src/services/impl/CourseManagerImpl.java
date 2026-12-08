@@ -2,48 +2,87 @@ package services.impl;
 
 import database.CourseDAO;
 import model.Course;
+import model.Professor;
 import services.CourseManager;
 
+import java.sql.SQLException;
 import java.util.List;
 
 public class CourseManagerImpl implements CourseManager {
 
-    private CourseDAO courseDAO;
+    private final CourseDAO courseDAO;
 
     public CourseManagerImpl(CourseDAO courseDAO) {
         this.courseDAO = courseDAO;
     }
 
     @Override
-    public int createCourse(String name, String semester, int year) {
-
+    public int createCourse(Professor professor, String name, String semester, int year, int assignmentCount, String weightingMode) {
+        if (professor == null) {
+            throw new IllegalArgumentException("A professor is required.");
+        }
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Class name is required.");
         }
-
         if (semester == null || semester.isBlank()) {
             throw new IllegalArgumentException("Semester is required.");
         }
+        if (year < 2000 || year > 2100) {
+            throw new IllegalArgumentException("Invalid year.");
+        }
+        if (assignmentCount < 0) {
+            throw new IllegalArgumentException("Assignment count can't be negative.");
+        }
+        if (!"TYPE".equals(weightingMode) && !"ASSIGNMENT".equals(weightingMode)) {
+            throw new IllegalArgumentException("Weighting mode must be TYPE or ASSIGNMENT.");
+        }
 
-        Course course = new Course(name, semester, year);
-
-        // return database id of created course
-        // return courseDAO.createCourse(course);
-        return -1;
+        try {
+            return courseDAO.createCourse(professor, name.trim(), semester.trim(), year,
+                    assignmentCount, weightingMode);
+        } catch (SQLException e) {
+            if (e.getMessage() != null && e.getMessage().contains("UNIQUE constraint failed")) {
+                throw new IllegalArgumentException("That course already exists for this semester.", e);
+            }
+            throw new IllegalStateException("Could not save the course: " + e.getMessage(), e);
+        }
     }
 
     @Override
     public Course getCourseById(int id) {
-        return null;
+        try {
+            Course course = courseDAO.findById(id);
+            if (course == null) {
+                throw new IllegalArgumentException("No course found with id " + id);
+            }
+            return course;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not load the course: " + e.getMessage(), e);
+        }
     }
 
     @Override
     public List<Course> getAllCourses(String semester, int year) {
-        return List.of();
+        if (semester == null || semester.isBlank()) {
+            throw new IllegalArgumentException("Semester is required.");
+        }
+        if (year < 2000 || year > 2100) {
+            throw new IllegalArgumentException("Invalid year.");
+        }
+
+        try {
+            return courseDAO.getCourses(semester.trim(), year);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not load courses: " + e.getMessage(), e);
+        }
     }
 
     @Override
     public List<Course> getAllCourses() {
-        return List.of();
+        try {
+            return courseDAO.getCourses();
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not load courses: " + e.getMessage(), e);
+        }
     }
 }

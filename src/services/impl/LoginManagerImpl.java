@@ -4,6 +4,7 @@ import database.ProfessorDAO;
 import model.Professor;
 import services.LoginManager;
 
+import java.sql.SQLException;
 import java.util.Objects;
 
 public class LoginManagerImpl implements LoginManager {
@@ -22,7 +23,13 @@ public class LoginManagerImpl implements LoginManager {
             );
         }
 
-        Professor professor = professorDAO.findByUsername(username.trim());
+        Professor professor = null;
+        try {
+            professor = professorDAO.findByUsername(username.trim());
+        } catch (SQLException e) {
+            e.printStackTrace();
+            System.exit(1);
+        }
 
         if (professor == null
                 || !Objects.equals(professor.getPassword(), password)) {
