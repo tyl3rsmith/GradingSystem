@@ -1,4 +1,24 @@
 package services;
 
+import model.CompositeAssignment.Assignment;
+
+import java.util.List;
+
 public interface AssignmentManager {
+
+    int createAssignment(int courseId, int typeId, String name, double maxPoints, double weightInType, Double weight);
+
+    int createContinualAssignment(int courseId, int typeId, String name, double weightInType, Double weight);
+
+    int addChildAssignment(int parentId, String name, double maxPoints, double weightInType);
+
+    List<Assignment> getAssignments(int courseId);
+
+    Assignment getAssignmentById(int id);
+
+    void updateMaxPoints(int id, double maxPoints);
+
+    void setDropped(int id, boolean dropped);
+
+    void deleteAssignment(int id);
 }
