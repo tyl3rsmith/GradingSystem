@@ -21,4 +21,6 @@ public interface AssignmentManager {
     void setDropped(int id, boolean dropped);
 
     void deleteAssignment(int id);
+
+    int createAssignmentType(int courseId, String name, double weight);
 }

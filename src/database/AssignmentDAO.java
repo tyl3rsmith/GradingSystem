@@ -38,4 +38,7 @@ public interface AssignmentDAO {
 
     /** Delete an assignment. */
     void delete(int id) throws SQLException;
+
+    /** Define an assignment type. */
+    int createType(int courseId, String name, double weight) throws SQLException;
 }

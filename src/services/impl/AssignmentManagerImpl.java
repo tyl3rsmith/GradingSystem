@@ -126,6 +126,28 @@ public class AssignmentManagerImpl implements AssignmentManager {
         }
     }
 
+    @Override
+    public int createAssignmentType(int courseId, String name, double weight) {
+        requireName(name);
+
+        if (weight < 0 || weight > 1) {
+            throw new IllegalArgumentException("Type weight must be between 0 and 1.");
+        }
+
+        try {
+            Course course = courseDAO.findById(courseId);
+
+            if (course == null) {
+                throw new IllegalArgumentException("No course found with id " + courseId);
+            }
+
+            return assignmentDAO.createType(courseId, name.trim(), weight);
+
+        } catch (SQLException e) {
+            throw translate("create the assignment type: " + name, e);
+        }
+    }
+
     /** Validation Helpers */
     private static void requireName(String name) {
         if (name == null || name.isBlank()) {

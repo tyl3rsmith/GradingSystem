@@ -7,6 +7,7 @@ import model.CompositeAssignment.AssignmentType;
 import model.CompositeAssignment.ContinualAssignment;
 import model.CompositeAssignment.DiscreteAssignment;
 
+import javax.xml.crypto.Data;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -206,6 +207,32 @@ public class AssignmentDAOImpl implements AssignmentDAO {
             pstmt.executeUpdate();
         }
 
+    }
+
+    @Override
+    public int createType(int courseId, String name, double weight) throws SQLException {
+        String sql = "INSERT INTO assignment_type (course_id, name, weight)" +
+                     "VALUES (?, ?, ?)";
+
+        try (Connection db = DatabaseConnection.getConnection(); PreparedStatement pstmt = db.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            pstmt.setInt(1, courseId);
+            pstmt.setString(2, name);
+            pstmt.setDouble(3, weight);
+
+            int rows = pstmt.executeUpdate();
+
+            if (rows == 0) {
+                throw new SQLException("Error creating assignment type: " + name);
+            }
+
+            try (ResultSet keys = pstmt.getGeneratedKeys()) {
+                if (keys.next()) {
+                    return keys.getInt(1);
+                }
+            }
+        }
+
+        throw new SQLException("Assignment type was inserted but no ID was returned.");
     }
 
     /** Helper method for inserting an assignment into the database. */
