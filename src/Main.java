@@ -13,17 +13,11 @@ import javax.swing.SwingUtilities;
 import java.sql.SQLException;
 
 void main() {
-    final LoginManager[] loginManager = new LoginManager[1];
     SwingUtilities.invokeLater(() -> {
-        try {
-            loginManager[0] = new LoginManagerImpl(new ProfessorDAOImpl());
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        LoginManager loginManager = new LoginManagerImpl(new ProfessorDAOImpl());
 
-        LoginFrame loginFrame = new LoginFrame(loginManager[0], professor -> new DashboardFrame(professor).setVisible(true)
+        LoginFrame loginFrame = new LoginFrame(loginManager, professor -> new DashboardFrame(professor).setVisible(true)
         );
-
         loginFrame.setVisible(true);
     });
 

@@ -23,12 +23,11 @@ public class LoginManagerImpl implements LoginManager {
             );
         }
 
-        Professor professor = null;
+        Professor professor;
         try {
             professor = professorDAO.findByUsername(username.trim());
         } catch (SQLException e) {
-            e.printStackTrace();
-            System.exit(1);
+            throw new IllegalStateException("Login is unavailable: " + e.getMessage(), e);
         }
 
         if (professor == null
