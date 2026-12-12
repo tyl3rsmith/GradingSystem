@@ -40,6 +40,17 @@ public class CourseDAOImpl implements CourseDAO {
     }
 
     @Override
+    public boolean deleteCourse(int id) throws SQLException {
+        String sql = "DELETE FROM course WHERE id = ?";
+
+        Connection db = DatabaseConnection.getConnection();
+        try (PreparedStatement pstmt = db.prepareStatement(sql)) {
+            pstmt.setInt(1, id);
+            return pstmt.executeUpdate() > 0;
+        }
+    }
+
+    @Override
     public Course findById(int id) throws SQLException {
         String sql = "SELECT id, name, semester, year, assignment_count, weighting_mode "
                 + "FROM course WHERE id = ?";

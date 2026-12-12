@@ -1,58 +1,77 @@
-import database.CourseDAO;
-import database.ProfessorDAO;
+import database.impl.AssignmentDAOImpl;
 import database.impl.CourseDAOImpl;
+import database.impl.GradingScaleDAOImpl;
 import database.impl.ProfessorDAOImpl;
-import model.Course;
-import model.Professor;
+import database.impl.ScoreDAOImpl;
+import database.impl.StudentDAOImpl;
+import services.AssignmentManager;
+import services.CourseManager;
+import services.GradebookManager;
+import services.GradeManager;
 import services.LoginManager;
+import services.RosterManager;
+import services.impl.AssignmentManagerImpl;
+import services.impl.CourseManagerImpl;
+import services.impl.GradebookManagerImpl;
+import services.impl.GradeManagerImpl;
 import services.impl.LoginManagerImpl;
+import services.impl.RosterManagerImpl;
 import ui.DashboardFrame;
 import ui.LoginFrame;
 
 import javax.swing.SwingUtilities;
-import java.sql.SQLException;
 
 void main() {
     SwingUtilities.invokeLater(() -> {
-        LoginManager loginManager = new LoginManagerImpl(new ProfessorDAOImpl());
+        LoginManager loginManager =
+                new LoginManagerImpl(new ProfessorDAOImpl());
 
-        LoginFrame loginFrame = new LoginFrame(loginManager, professor -> new DashboardFrame(professor).setVisible(true)
+        CourseDAOImpl courseDAO = new CourseDAOImpl();
+        AssignmentDAOImpl assignmentDAO = new AssignmentDAOImpl();
+        ScoreDAOImpl scoreDAO = new ScoreDAOImpl();
+        StudentDAOImpl studentDAO = new StudentDAOImpl();
+        GradingScaleDAOImpl gradingScaleDAO = new GradingScaleDAOImpl();
+
+        CourseManager courseManager =
+                new CourseManagerImpl(courseDAO);
+        AssignmentManager assignmentManager =
+                new AssignmentManagerImpl(assignmentDAO, courseDAO);
+        RosterManager rosterManager =
+                new RosterManagerImpl(studentDAO);
+        GradeManager gradeManager =
+                new GradeManagerImpl(scoreDAO, studentDAO);
+        GradebookManager gradebookManager =
+                new GradebookManagerImpl(
+                        courseDAO,
+                        studentDAO,
+                        assignmentDAO,
+                        scoreDAO,
+                        gradingScaleDAO
+                );
+
+        LoginFrame loginFrame = new LoginFrame(
+                loginManager,
+                professor -> new DashboardFrame(
+                        professor,
+                        courseManager,
+                        loginManager,
+                        rosterManager,
+                        gradeManager,
+                        assignmentManager,
+                        gradebookManager
+                ).setVisible(true)
         );
+
         loginFrame.setVisible(true);
     });
-
-//    SQL Statements for visualization and debug
-//    SELECT * FROM professor;
-
-//    SELECT * FROM course ORDER BY year, semester, name;
-
-//    SELECT * FROM student ORDER BY student_id;
-
-//    SELECT * FROM enrollment ORDER BY course_id, student_id;
-
-//    SELECT * FROM assignment_type ORDER BY course_id, name;
-
-//    SELECT * FROM assignment ORDER BY course_id, parent_id, id;
-
-//    SELECT * FROM score ORDER BY course_id, student_id, assignment_id;
-
-//    SELECT * FROM grading_scale ORDER BY course_id, min_percent DESC;
-
-//    This counts the number of rows in each table
-//    SELECT 'professor' AS tbl, COUNT(*) AS rows FROM professor
-//    UNION ALL SELECT 'course',          COUNT(*) FROM course
-//    UNION ALL SELECT 'student',         COUNT(*) FROM student
-//    UNION ALL SELECT 'enrollment',      COUNT(*) FROM enrollment
-//    UNION ALL SELECT 'assignment_type', COUNT(*) FROM assignment_type
-//    UNION ALL SELECT 'assignment',      COUNT(*) FROM assignment
-//    UNION ALL SELECT 'score',           COUNT(*) FROM score
-//    UNION ALL SELECT 'grading_scale',   COUNT(*) FROM grading_scale;
-
-//    Rosters per course
-//    SELECT c.name AS course, c.semester, c.year,
-//            s.student_id, s.name, s.email, e.active, e.notes
-//    FROM enrollment e
-//    JOIN course c  ON c.id = e.course_id
-//    JOIN student s ON s.student_id = e.student_id
-//    ORDER BY c.id, s.name;
 }
+
+// SQL statements for visualization and debugging:
+// SELECT * FROM professor;
+// SELECT * FROM course ORDER BY year, semester, name;
+// SELECT * FROM student ORDER BY student_id;
+// SELECT * FROM enrollment ORDER BY course_id, student_id;
+// SELECT * FROM assignment_type ORDER BY course_id, name;
+// SELECT * FROM assignment ORDER BY course_id, parent_id, id;
+// SELECT * FROM score ORDER BY course_id, student_id, assignment_id;
+// SELECT * FROM grading_scale ORDER BY course_id, min_percent DESC;

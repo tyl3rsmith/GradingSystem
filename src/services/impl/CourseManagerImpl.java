@@ -49,6 +49,25 @@ public class CourseManagerImpl implements CourseManager {
     }
 
     @Override
+    public void deleteCourse(int id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("A valid course is required.");
+        }
+
+        try {
+            if (!courseDAO.deleteCourse(id)) {
+                throw new IllegalArgumentException(
+                        "The class no longer exists. Refresh the class list and try again."
+                );
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "Could not delete the class: " + e.getMessage(), e
+            );
+        }
+    }
+
+    @Override
     public Course getCourseById(int id) {
         try {
             Course course = courseDAO.findById(id);

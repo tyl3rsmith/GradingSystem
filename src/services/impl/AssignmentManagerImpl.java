@@ -35,6 +35,15 @@ public class AssignmentManagerImpl implements AssignmentManager {
     }
 
     @Override
+    public List<AssignmentType> getAssignmentTypes(int courseId) {
+        try {
+            return assignmentDAO.findTypesByCourse(courseId);
+        } catch (SQLException exception) {
+            throw translate("load assignment types", exception);
+        }
+    }
+
+    @Override
     public int createContinualAssignment(int courseId, int typeId, String name, double weightInType, Double weight) {
         requireName(name);
         requireWeightInType(weightInType);
