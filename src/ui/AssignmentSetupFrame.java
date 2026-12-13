@@ -86,8 +86,12 @@ public class AssignmentSetupFrame extends JFrame {
         JButton addTypeButton = new JButton("Add type");
         addTypeButton.addActionListener(event -> addType());
 
+        JButton deleteTypeButton = new JButton("Delete type");
+        deleteTypeButton.addActionListener(event -> deleteType());
+
         JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT));
         toolbar.add(addTypeButton);
+        toolbar.add(deleteTypeButton);
 
         typeTable.setRowHeight(28);
         typeTable.setFillsViewportHeight(true);
@@ -555,6 +559,34 @@ public class AssignmentSetupFrame extends JFrame {
         } catch (RuntimeException exception) {
             showError("Could not delete assignment: "
                     + exception.getMessage());
+        }
+    }
+
+        private void deleteType() {
+        int row = typeTable.getSelectedRow();
+        if (row < 0) {
+            showError("Select a type first.");
+            return;
+        }
+
+        AssignmentType selected = types.get(row);
+
+        int choice = JOptionPane.showConfirmDialog(
+                this,
+                "Delete type \"" + selected.getName() + "\"?",
+                "Delete type",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (choice != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            assignmentManager.deleteAssignmentType(selected.getId());
+            refreshData();
+        } catch (RuntimeException exception) {
+            showError("Could not delete type: " + exception.getMessage());
         }
     }
 

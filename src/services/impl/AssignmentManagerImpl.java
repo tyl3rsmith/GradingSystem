@@ -35,6 +35,18 @@ public class AssignmentManagerImpl implements AssignmentManager {
     }
 
     @Override
+    public void deleteAssignmentType(int typeId) {
+        try {
+            assignmentDAO.deleteType(typeId);
+        } catch (SQLException e) {
+            if (e.getMessage() != null && e.getMessage().contains("FOREIGN KEY constraint failed")) {
+                throw new IllegalArgumentException("This type still has assignments. Delete them first.", e);
+            }
+            throw translate("delete the assignment type", e);
+        }
+    }
+
+    @Override
     public List<AssignmentType> getAssignmentTypes(int courseId) {
         try {
             return assignmentDAO.findTypesByCourse(courseId);

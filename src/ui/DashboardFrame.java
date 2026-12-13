@@ -195,7 +195,7 @@ public class DashboardFrame extends JFrame {
         )).intValue();
 
         try {
-            Course course = courseManager.getCourseById(courseId);
+            Course course = courseManager.openCourse(courseId);
             setVisible(false);
 
             CourseDetailFrame detailFrame = new CourseDetailFrame(

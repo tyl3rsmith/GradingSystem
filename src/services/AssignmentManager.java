@@ -14,6 +14,8 @@ public interface AssignmentManager {
             double weightInType,
             Double weight
     );
+    
+    void deleteAssignmentType(int typeId);
 
     int createContinualAssignment(
             int courseId,

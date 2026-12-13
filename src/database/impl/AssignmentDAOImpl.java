@@ -235,6 +235,16 @@ public class AssignmentDAOImpl implements AssignmentDAO {
         throw new SQLException("Assignment type was inserted but no ID was returned.");
     }
 
+    @Override
+    public void deleteType(int typeId) throws SQLException {
+        String sql = "DELETE FROM assignment_type WHERE id = ?";
+        Connection db = DatabaseConnection.getConnection();
+        try (PreparedStatement pstmt = db.prepareStatement(sql)) {
+            pstmt.setInt(1, typeId);
+            pstmt.executeUpdate();
+        }
+    }
+
     /** Helper method for inserting an assignment into the database. */
     private int insertAssignment(String sql, int courseId, int typeId, String name, Double maxPoints, double weightInType, Double weight) throws SQLException {
 

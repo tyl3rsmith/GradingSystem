@@ -1,5 +1,11 @@
 package model;
 
+import model.CompositeAssignment.Assignment;
+import model.CompositeAssignment.AssignmentType;
+
+import java.util.ArrayList;
+import java.util.List;
+
 public class Course {
     private int id;
     private String name;
@@ -7,6 +13,11 @@ public class Course {
     private int year;
     private int assignmentCount;
     private String weightingMode;
+
+    private List<Student> students = new ArrayList<>();
+    private List<AssignmentType> types = new ArrayList<>();
+    private List<Assignment> assignments = new ArrayList<>();
+    private GradingScale gradingScale;
 
     public Course(int id, String name, String semester, int year, int assignmentCount, String weightingMode) {
         this.id = id;
@@ -39,5 +50,37 @@ public class Course {
 
     public String getWeightingMode() {
         return weightingMode;
+    }
+
+    public List<Student> getStudents() {
+        return List.copyOf(students);
+    }
+
+    public void setStudents(List<Student> students) {
+        this.students = new ArrayList<>(students);
+    }
+
+    public List<AssignmentType> getTypes() {
+        return List.copyOf(types);
+    }
+
+    public void setTypes(List<AssignmentType> types) {
+        this.types = new ArrayList<>(types);
+    }
+
+    public List<Assignment> getAssignments() {
+        return List.copyOf(assignments);
+    }
+
+    public void setAssignments(List<Assignment> assignments) {
+        this.assignments = new ArrayList<>(assignments);
+    }
+
+    public GradingScale getGradingScale() {
+        return gradingScale;
+    }
+
+    public void setGradingScale(GradingScale gradingScale) {
+        this.gradingScale = gradingScale;
     }
 }

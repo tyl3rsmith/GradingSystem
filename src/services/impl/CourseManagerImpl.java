@@ -4,6 +4,11 @@ import database.CourseDAO;
 import model.Course;
 import model.Professor;
 import services.CourseManager;
+import database.AssignmentDAO;
+import database.GradingScaleDAO;
+import database.StudentDAO;
+import model.GradingScale;
+
 
 import java.sql.SQLException;
 import java.util.List;
@@ -11,9 +16,15 @@ import java.util.List;
 public class CourseManagerImpl implements CourseManager {
 
     private final CourseDAO courseDAO;
+    private final StudentDAO studentDAO;
+    private final AssignmentDAO assignmentDAO;
+    private final GradingScaleDAO gradingScaleDAO;
 
-    public CourseManagerImpl(CourseDAO courseDAO) {
+    public CourseManagerImpl(CourseDAO courseDAO, StudentDAO studentDAO, AssignmentDAO assignmentDAO, GradingScaleDAO gradingScaleDAO) {
         this.courseDAO = courseDAO;
+        this.studentDAO = studentDAO;
+        this.assignmentDAO = assignmentDAO;
+        this.gradingScaleDAO = gradingScaleDAO;
     }
 
     @Override
@@ -78,6 +89,21 @@ public class CourseManagerImpl implements CourseManager {
         } catch (SQLException e) {
             throw new IllegalStateException("Could not load the course: " + e.getMessage(), e);
         }
+    }
+
+    @Override
+    public Course openCourse(int courseId) {
+        Course course = getCourseById(courseId);
+        try {
+            course.setStudents(studentDAO.getRoster(courseId));
+            course.setTypes(assignmentDAO.findTypesByCourse(courseId));
+            course.setAssignments(assignmentDAO.findByCourse(courseId));
+            GradingScale scale = gradingScaleDAO.findByCourse(courseId);
+            course.setGradingScale(scale != null ? scale : new GradingScale());
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not load the course: " + e.getMessage(), e);
+        }
+        return course;
     }
 
     @Override
