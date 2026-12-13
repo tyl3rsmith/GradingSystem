@@ -99,9 +99,8 @@ public class CourseDetailFrame extends JFrame {
         JLabel title = new JLabel(course.getName());
         title.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 26));
 
-        JLabel subtitle = new JLabel(
-                course.getSemester() + " " + course.getYear()
-        );
+        JLabel subtitle = new JLabel(course.getSemesterInfo().toString());
+
         subtitle.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
         subtitle.setForeground(new Color(95, 105, 120));
 

@@ -9,8 +9,7 @@ import java.util.List;
 public class Course {
     private int id;
     private String name;
-    private String semester;
-    private int year;
+    private Semester semester;
     private int assignmentCount;
     private String weightingMode;
 
@@ -22,8 +21,7 @@ public class Course {
     public Course(int id, String name, String semester, int year, int assignmentCount, String weightingMode) {
         this.id = id;
         this.name = name;
-        this.semester = semester;
-        this.year = year;
+        this.semester = new Semester(semester, year);
         this.assignmentCount = assignmentCount;
         this.weightingMode = weightingMode;
     }
@@ -41,13 +39,16 @@ public class Course {
     }
 
     public int getYear() {
-        return year;
+        return semester.getYear();
     }
 
     public String getSemester() {
-        return semester;
+        return semester.getTerm();
     }
 
+    public Semester getSemesterInfo() {
+        return semester;
+    }
     public String getWeightingMode() {
         return weightingMode;
     }

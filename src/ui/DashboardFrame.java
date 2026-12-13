@@ -243,9 +243,7 @@ public class DashboardFrame extends JFrame {
         JSpinner yearField = new JSpinner(new SpinnerNumberModel(
                 Year.now().getValue(), 2000, 2100, 1
         ));
-        JSpinner assignmentCountField = new JSpinner(new SpinnerNumberModel(
-                0, 0, 100, 1
-        ));
+        yearField.setEditor(new JSpinner.NumberEditor(yearField, "#"));
         JComboBox<String> weightingField = new JComboBox<>(
                 new String[]{"By assignment", "By assignment type"}
         );
@@ -258,7 +256,6 @@ public class DashboardFrame extends JFrame {
             Course template = selectedTemplate(templateField);
             if (template == null) {
                 weightingField.setEnabled(true);
-                assignmentCountField.setValue(0);
                 return;
             }
 
@@ -268,7 +265,6 @@ public class DashboardFrame extends JFrame {
                             : "By assignment type"
             );
             weightingField.setEnabled(false);
-            assignmentCountField.setValue(template.getAssignmentCount());
         });
 
         JPanel form = new JPanel(new GridLayout(0, 2, 10, 10));
@@ -278,8 +274,6 @@ public class DashboardFrame extends JFrame {
         form.add(semesterField);
         form.add(new JLabel("Year:"));
         form.add(yearField);
-        form.add(new JLabel("Assignment count:"));
-        form.add(assignmentCountField);
         form.add(new JLabel("Weighting mode:"));
         form.add(weightingField);
         form.add(new JLabel("Copy assignments from:"));
@@ -309,7 +303,7 @@ public class DashboardFrame extends JFrame {
                     nameField.getText(),
                     (String) semesterField.getSelectedItem(),
                     (Integer) yearField.getValue(),
-                    (Integer) assignmentCountField.getValue(),
+                    0,
                     weightingMode
             );
             if (template != null) {
@@ -434,8 +428,7 @@ public class DashboardFrame extends JFrame {
         public String toString() {
             return course == null
                     ? "Start from scratch"
-                    : course.getName() + " — " + course.getSemester()
-                            + " " + course.getYear();
+                    : course.getName() + " — " + course.getSemesterInfo();
         }
     }
 }
