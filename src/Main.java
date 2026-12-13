@@ -62,13 +62,3 @@ void main() {
         loginFrame.setVisible(true);
     });
 }
-
-// SQL statements for visualization and debugging:
-// SELECT * FROM professor;
-// SELECT * FROM course ORDER BY year, semester, name;
-// SELECT * FROM student ORDER BY student_id;
-// SELECT * FROM enrollment ORDER BY course_id, student_id;
-// SELECT * FROM assignment_type ORDER BY course_id, name;
-// SELECT * FROM assignment ORDER BY course_id, parent_id, id;
-// SELECT * FROM score ORDER BY course_id, student_id, assignment_id;
-// SELECT * FROM grading_scale ORDER BY course_id, min_percent DESC;

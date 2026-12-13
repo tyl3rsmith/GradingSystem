@@ -33,6 +33,7 @@ public class DiscreteAssignment extends AbstractAssignment {
     /**
      * Base case of the recursion: compute the fraction directly from the score.
      * Not dividing by a capped value is what allows results above 1.0 (bonus points).
+     * An ungraded assignment counts as zero; a dropped assignment is excluded.
      */
     @Override
     public Double getPercent(Map<Integer, Double> points) {
@@ -41,6 +42,6 @@ public class DiscreteAssignment extends AbstractAssignment {
         }
 
         Double earned = points.get(this.getId());
-        return earned == null ? null : earned / maxPoints; // no score: excluded from the calculation
+        return earned == null ? 0.0 : earned / maxPoints;
     }
 }

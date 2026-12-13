@@ -36,8 +36,8 @@ public class ContinualAssignment extends AbstractAssignment {
      *
      * Delegates to child.getPercent() to calculate the percentage.
      *
-     * Children that return null (dropped or ungraded) are skipped, and the
-     * remaining weights are renormalized by dividing by weightTotal.
+     * Dropped children return null and are skipped; ungraded children count as
+     * zero. The remaining active child weights are renormalized by weightTotal.
      */
     @Override
     public Double getPercent(Map<Integer, Double> points) {

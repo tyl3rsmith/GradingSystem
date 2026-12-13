@@ -14,6 +14,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CourseDAOImpl implements CourseDAO {
+    private static final String COURSE_COLUMNS = "c.id, c.name, c.semester, c.year, "
+            + "(SELECT COUNT(*) FROM assignment a "
+            + "WHERE a.course_id = c.id AND a.max_points IS NOT NULL) "
+            + "AS assignment_count, c.weighting_mode";
 
     @Override
     public int createCourse(Professor professor, String name, String semester, int year, int assignmentCount, String weightingMode) throws SQLException {
@@ -52,8 +56,7 @@ public class CourseDAOImpl implements CourseDAO {
 
     @Override
     public Course findById(int id) throws SQLException {
-        String sql = "SELECT id, name, semester, year, assignment_count, weighting_mode "
-                + "FROM course WHERE id = ?";
+        String sql = "SELECT " + COURSE_COLUMNS + " FROM course c WHERE c.id = ?";
 
         Connection db = DatabaseConnection.getConnection();
         try (PreparedStatement pstmt = db.prepareStatement(sql)) {
@@ -70,7 +73,7 @@ public class CourseDAOImpl implements CourseDAO {
 
     @Override
     public List<Course> getCourses() throws SQLException {
-        String sql = "SELECT id, name, semester, year, assignment_count, weighting_mode FROM course";
+        String sql = "SELECT " + COURSE_COLUMNS + " FROM course c";
         List<Course> courses = new ArrayList<>();
 
         Connection db = DatabaseConnection.getConnection();
@@ -85,8 +88,8 @@ public class CourseDAOImpl implements CourseDAO {
 
     @Override
     public List<Course> getCourses(String semester, int year) throws SQLException {
-        String sql = "SELECT id, name, semester, year, assignment_count, weighting_mode "
-                + "FROM course WHERE semester = ? AND year = ?";
+        String sql = "SELECT " + COURSE_COLUMNS + " FROM course c "
+                + "WHERE c.semester = ? AND c.year = ?";
         List<Course> courses = new ArrayList<>();
 
         Connection db = DatabaseConnection.getConnection();

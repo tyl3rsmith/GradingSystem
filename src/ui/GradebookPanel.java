@@ -1,5 +1,6 @@
 package ui;
 
+import csv.CSVWriter;
 import model.CompositeAssignment.Assignment;
 import model.CompositeAssignment.ContinualAssignment;
 import model.CompositeAssignment.DiscreteAssignment;
@@ -10,8 +11,11 @@ import services.GradebookManager;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -57,12 +61,20 @@ public class GradebookPanel extends JPanel {
 
         JButton refreshButton = new JButton("Refresh gradebook");
         refreshButton.addActionListener(event -> refresh());
+        JButton exportButton = new JButton("Export CSV");
+        exportButton.addActionListener(event -> exportGradebook());
 
         JPanel heading = new JPanel(new BorderLayout());
         JLabel title = new JLabel("Student scores and grades");
         title.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 17));
         heading.add(title, BorderLayout.WEST);
-        heading.add(refreshButton, BorderLayout.EAST);
+        JPanel headingActions = new JPanel(
+                new FlowLayout(FlowLayout.RIGHT, 8, 0)
+        );
+        headingActions.setOpaque(false);
+        headingActions.add(exportButton);
+        headingActions.add(refreshButton);
+        heading.add(headingActions, BorderLayout.EAST);
 
         JPanel metrics = new JPanel(new GridLayout(1, 3, 10, 0));
         metrics.setOpaque(false);
@@ -108,7 +120,12 @@ public class GradebookPanel extends JPanel {
             List<AssignmentColumn> scoredAssignments = new ArrayList<>();
             for (Assignment assignment
                     : assignmentManager.getAssignments(course.getId())) {
-                collectDiscreteAssignments(assignment, "", scoredAssignments);
+                collectDiscreteAssignments(
+                        assignment,
+                        "",
+                        false,
+                        scoredAssignments
+                );
             }
 
             List<StudentGrade> gradebook =
@@ -137,15 +154,21 @@ public class GradebookPanel extends JPanel {
                 row[1] = studentGrade.student().getName();
 
                 for (int i = 0; i < scoredAssignments.size(); i++) {
-                    DiscreteAssignment assignment =
-                            scoredAssignments.get(i).assignment();
+                    AssignmentColumn assignmentColumn =
+                            scoredAssignments.get(i);
+                    DiscreteAssignment assignment = assignmentColumn.assignment();
                     Double points = studentGrade.pointsByAssignment()
                             .get(assignment.getId());
 
-                    row[i + 2] = points == null
-                            ? "—"
-                            : formatPoints(points) + " / "
-                                    + formatPoints(assignment.getMaxPoints());
+                    if (assignmentColumn.dropped()) {
+                        row[i + 2] = "Dropped";
+                    } else if (points == null) {
+                        row[i + 2] = "0 / "
+                                + formatPoints(assignment.getMaxPoints());
+                    } else {
+                        row[i + 2] = formatPoints(points) + " / "
+                                + formatPoints(assignment.getMaxPoints());
+                    }
                 }
 
                 row[scoredAssignments.size() + 2] =
@@ -189,6 +212,86 @@ public class GradebookPanel extends JPanel {
             statusLabel.setForeground(new Color(180, 45, 45));
             statusLabel.setText(
                     "Could not load gradebook: " + exception.getMessage()
+            );
+        }
+    }
+
+    private void exportGradebook() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Export gradebook CSV");
+        chooser.setFileFilter(
+                new FileNameExtensionFilter("CSV files (*.csv)", "csv")
+        );
+
+        String safeCourseName = course.getName()
+                .replaceAll("[^A-Za-z0-9._-]+", "_");
+        if (safeCourseName.isBlank()) {
+            safeCourseName = "class";
+        }
+        chooser.setSelectedFile(
+                new File(safeCourseName + "_gradebook.csv")
+        );
+
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
+        File selectedFile = chooser.getSelectedFile().getAbsoluteFile();
+        String lowerCaseName = selectedFile.getName()
+                .toLowerCase(Locale.ROOT);
+        if (!lowerCaseName.endsWith(".csv")) {
+            selectedFile = new File(
+                    selectedFile.getParentFile(),
+                    selectedFile.getName() + ".csv"
+            );
+        }
+
+        if (selectedFile.exists()) {
+            int overwrite = JOptionPane.showConfirmDialog(
+                    this,
+                    "Replace " + selectedFile.getName() + "?",
+                    "Confirm export",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.WARNING_MESSAGE
+            );
+            if (overwrite != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
+
+        String[] header = new String[tableModel.getColumnCount()];
+        for (int column = 0; column < header.length; column++) {
+            header[column] = tableModel.getColumnName(column);
+        }
+
+        List<String[]> rows = new ArrayList<>();
+        for (int row = 0; row < tableModel.getRowCount(); row++) {
+            String[] values = new String[tableModel.getColumnCount()];
+            for (int column = 0; column < values.length; column++) {
+                Object value = tableModel.getValueAt(row, column);
+                values[column] = value == null ? "" : value.toString();
+            }
+            rows.add(values);
+        }
+
+        try {
+            new CSVWriter().writeCSV(
+                    selectedFile.getAbsolutePath(),
+                    rows,
+                    header
+            );
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Gradebook exported to:\n" + selectedFile.getAbsolutePath(),
+                    "Export complete",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        } catch (IOException | RuntimeException exception) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Could not export gradebook: " + exception.getMessage(),
+                    "Export failed",
+                    JOptionPane.ERROR_MESSAGE
             );
         }
     }
@@ -258,20 +361,23 @@ public class GradebookPanel extends JPanel {
     private void collectDiscreteAssignments(
             Assignment assignment,
             String groupPath,
+            boolean parentDropped,
             List<AssignmentColumn> output
     ) {
         if (assignment instanceof ContinualAssignment group) {
             String nestedPath = groupPath.isEmpty()
                     ? group.getName() + " / "
                     : groupPath + group.getName() + " / ";
+            boolean dropped = parentDropped || group.isDropped();
 
             for (Assignment child : group.getChildren()) {
-                collectDiscreteAssignments(child, nestedPath, output);
+                collectDiscreteAssignments(child, nestedPath, dropped, output);
             }
         } else if (assignment instanceof DiscreteAssignment discrete) {
             output.add(new AssignmentColumn(
                     discrete,
-                    groupPath + discrete.getName()
+                    groupPath + discrete.getName(),
+                    parentDropped || discrete.isDropped()
             ));
         }
     }
@@ -316,7 +422,8 @@ public class GradebookPanel extends JPanel {
 
     private record AssignmentColumn(
             DiscreteAssignment assignment,
-            String displayName
+            String displayName,
+            boolean dropped
     ) {
     }
 
