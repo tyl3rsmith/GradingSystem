@@ -79,4 +79,17 @@ public class RosterManagerImpl implements RosterManager {
         return studentDAO.getRoster(courseId);
     }
 
+    @Override
+    public Map<String, String> getRosterNotes(int courseId) {
+        return studentDAO.getRosterNotes(courseId);
+    }
+
+    @Override
+    public void saveStudentNote(int courseId, String studentId, String note) {
+        if (studentId == null || studentId.isBlank()) {
+            throw new IllegalArgumentException("A student must be selected.");
+        }
+        studentDAO.updateRosterNote(courseId, studentId, note);
+    }
+
 }

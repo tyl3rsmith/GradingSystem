@@ -15,7 +15,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -31,7 +31,7 @@ public class AssignmentDAOImpl implements AssignmentDAO {
                 + "WHERE a.course_id = ? "
                 + "ORDER BY a.id";
 
-        Map<Integer, Assignment> assignments = new HashMap<>();
+        Map<Integer, Assignment> assignments = new LinkedHashMap<>();
         List<Assignment> roots = new ArrayList<>();
 
         try (Connection db = DatabaseConnection.getConnection(); PreparedStatement pstmt = db.prepareStatement(sql)) {
@@ -139,6 +139,17 @@ public class AssignmentDAOImpl implements AssignmentDAO {
 
     @Override
     public int createChild(int parentId, String name, double maxPoints, double weightInType) throws SQLException {
+        return createChild(parentId, name, maxPoints, weightInType, null);
+    }
+
+    @Override
+    public int createChild(
+            int parentId,
+            String name,
+            double maxPoints,
+            double weightInType,
+            Double weight
+    ) throws SQLException {
         /**
          * 1. Find the parent assignment using WHERE id = ?.
          * 2. Check that max_points IS NULL, meaning the parent is a continual assignment.
@@ -148,8 +159,8 @@ public class AssignmentDAOImpl implements AssignmentDAO {
          */
 
         String sql = "INSERT INTO assignment "
-                + "(course_id, type_id, parent_id, name, max_points, weight_in_type) "
-                + "SELECT course_id, type_id, id, ?, ?, ? "
+                + "(course_id, type_id, parent_id, name, max_points, weight_in_type, weight) "
+                + "SELECT course_id, type_id, id, ?, ?, ?, ? "
                 + "FROM assignment WHERE id = ? AND max_points IS NULL";
 
         try (Connection db = DatabaseConnection.getConnection(); PreparedStatement pstmt = db.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -157,12 +168,52 @@ public class AssignmentDAOImpl implements AssignmentDAO {
             pstmt.setString(1, name);
             pstmt.setDouble(2, maxPoints);
             pstmt.setDouble(3, weightInType);
-            pstmt.setInt(4, parentId);
+            setNullableWeight(pstmt, 4, weight);
+            pstmt.setInt(5, parentId);
 
             int rows = pstmt.executeUpdate();
 
             if (rows == 0) {
                 throw new SQLException("Parent assignment does not exist or is not composite.");
+            }
+
+            try (ResultSet keys = pstmt.getGeneratedKeys()) {
+                if (keys.next()) {
+                    return keys.getInt(1);
+                }
+            }
+        }
+
+        throw new SQLException("Assignment was inserted but no id was returned.");
+    }
+
+    @Override
+    public int createChildContinual(
+            int parentId,
+            String name,
+            double weightInType,
+            Double weight
+    ) throws SQLException {
+        String sql = "INSERT INTO assignment "
+                + "(course_id, type_id, parent_id, name, max_points, weight_in_type, weight) "
+                + "SELECT course_id, type_id, id, ?, NULL, ?, ? "
+                + "FROM assignment WHERE id = ? AND max_points IS NULL";
+
+        try (Connection db = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = db.prepareStatement(
+                     sql,
+                     Statement.RETURN_GENERATED_KEYS
+             )) {
+            pstmt.setString(1, name);
+            pstmt.setDouble(2, weightInType);
+            setNullableWeight(pstmt, 3, weight);
+            pstmt.setInt(4, parentId);
+
+            int rows = pstmt.executeUpdate();
+            if (rows == 0) {
+                throw new SQLException(
+                        "Parent assignment does not exist or is not composite."
+                );
             }
 
             try (ResultSet keys = pstmt.getGeneratedKeys()) {

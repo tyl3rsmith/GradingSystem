@@ -4,11 +4,15 @@ import database.AssignmentDAO;
 import database.CourseDAO;
 import model.CompositeAssignment.Assignment;
 import model.CompositeAssignment.AssignmentType;
+import model.CompositeAssignment.ContinualAssignment;
+import model.CompositeAssignment.DiscreteAssignment;
 import model.Course;
 import services.AssignmentManager;
 
 import java.sql.SQLException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class AssignmentManagerImpl implements AssignmentManager {
 
@@ -70,9 +74,21 @@ public class AssignmentManagerImpl implements AssignmentManager {
 
     @Override
     public int addChildAssignment(int parentId, String name, double maxPoints, double weightInType) {
+        return addChildAssignment(parentId, name, maxPoints, weightInType, null);
+    }
+
+    @Override
+    public int addChildAssignment(
+            int parentId,
+            String name,
+            double maxPoints,
+            double weightInType,
+            Double weight
+    ) {
         requireName(name);
         requireMaxPoints(maxPoints);
         requireWeightInType(weightInType);
+        requireOptionalWeight(weight);
 
         Assignment parent = getAssignmentById(parentId);
         if (!parent.isComposite()) {
@@ -81,9 +97,166 @@ public class AssignmentManagerImpl implements AssignmentManager {
 
         try {
             // assignmentDAO copies course_id and type_id from the parent, so a child always shares its parent's type
-            return assignmentDAO.createChild(parentId, name.trim(), maxPoints, weightInType);
+            return assignmentDAO.createChild(
+                    parentId,
+                    name.trim(),
+                    maxPoints,
+                    weightInType,
+                    weight
+            );
         } catch (SQLException e) {
             throw translate("save the assignment", e);
+        }
+    }
+
+    @Override
+    public int addChildContinualAssignment(
+            int parentId,
+            String name,
+            double weightInType,
+            Double weight
+    ) {
+        requireName(name);
+        requireWeightInType(weightInType);
+        requireOptionalWeight(weight);
+
+        Assignment parent = getAssignmentById(parentId);
+        if (!parent.isComposite()) {
+            throw new IllegalArgumentException(
+                    "Only a continual assignment can have child assignments."
+            );
+        }
+
+        try {
+            return assignmentDAO.createChildContinual(
+                    parentId,
+                    name.trim(),
+                    weightInType,
+                    weight
+            );
+        } catch (SQLException e) {
+            throw translate("save the assignment group", e);
+        }
+    }
+
+    @Override
+    public void copyAssignmentsFrom(int sourceCourseId, int targetCourseId) {
+        if (sourceCourseId == targetCourseId) {
+            throw new IllegalArgumentException(
+                    "Choose a different class as the assignment template."
+            );
+        }
+
+        try {
+            Course sourceCourse = courseDAO.findById(sourceCourseId);
+            Course targetCourse = courseDAO.findById(targetCourseId);
+            if (sourceCourse == null || targetCourse == null) {
+                throw new IllegalArgumentException(
+                        "The template or new class could not be found."
+                );
+            }
+            if (!sourceCourse.getWeightingMode()
+                    .equals(targetCourse.getWeightingMode())) {
+                throw new IllegalArgumentException(
+                        "The new class must use the template's weighting mode."
+                );
+            }
+
+            List<AssignmentType> targetTypes =
+                    assignmentDAO.findTypesByCourse(targetCourseId);
+            List<Assignment> targetAssignments =
+                    assignmentDAO.findByCourse(targetCourseId);
+            if (!targetTypes.isEmpty() || !targetAssignments.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "Assignments can only be copied into a class with no assignment setup."
+                );
+            }
+
+            Map<Integer, Integer> typeIds = new HashMap<>();
+            for (AssignmentType sourceType
+                    : assignmentDAO.findTypesByCourse(sourceCourseId)) {
+                int targetTypeId = createAssignmentType(
+                        targetCourseId,
+                        sourceType.getName(),
+                        sourceType.getWeight()
+                );
+                typeIds.put(sourceType.getId(), targetTypeId);
+            }
+
+            for (Assignment assignment
+                    : assignmentDAO.findByCourse(sourceCourseId)) {
+                copyAssignmentNode(
+                        assignment,
+                        targetCourseId,
+                        null,
+                        typeIds
+                );
+            }
+        } catch (SQLException e) {
+            throw translate("copy the template assignments", e);
+        }
+    }
+
+    private void copyAssignmentNode(
+            Assignment source,
+            int targetCourseId,
+            Integer targetParentId,
+            Map<Integer, Integer> targetTypeIds
+    ) {
+        Integer targetTypeId = targetTypeIds.get(source.getType().getId());
+        if (targetTypeId == null) {
+            throw new IllegalStateException(
+                    "The template contains an assignment with no matching type."
+            );
+        }
+
+        int copiedId;
+        if (targetParentId == null) {
+            if (source instanceof DiscreteAssignment discrete) {
+                copiedId = createAssignment(
+                        targetCourseId,
+                        targetTypeId,
+                        source.getName(),
+                        discrete.getMaxPoints(),
+                        source.getWeightInType(),
+                        source.getWeight()
+                );
+            } else {
+                copiedId = createContinualAssignment(
+                        targetCourseId,
+                        targetTypeId,
+                        source.getName(),
+                        source.getWeightInType(),
+                        source.getWeight()
+                );
+            }
+        } else if (source instanceof DiscreteAssignment discrete) {
+            copiedId = addChildAssignment(
+                    targetParentId,
+                    source.getName(),
+                    discrete.getMaxPoints(),
+                    source.getWeightInType(),
+                    source.getWeight()
+            );
+        } else {
+            copiedId = addChildContinualAssignment(
+                    targetParentId,
+                    source.getName(),
+                    source.getWeightInType(),
+                    source.getWeight()
+            );
+        }
+
+        setDropped(copiedId, source.isDropped());
+        if (source instanceof ContinualAssignment group) {
+            for (Assignment child : group.getChildren()) {
+                copyAssignmentNode(
+                        child,
+                        targetCourseId,
+                        copiedId,
+                        targetTypeIds
+                );
+            }
         }
     }
 
@@ -185,6 +358,14 @@ public class AssignmentManagerImpl implements AssignmentManager {
     private static void requireWeightInType(double weightInType) {
         if (weightInType < 0) {
             throw new IllegalArgumentException("Weight can't be negative.");
+        }
+    }
+
+    private static void requireOptionalWeight(Double weight) {
+        if (weight != null && (weight < 0 || weight > 1)) {
+            throw new IllegalArgumentException(
+                    "Weight must be between 0 and 1."
+            );
         }
     }
 

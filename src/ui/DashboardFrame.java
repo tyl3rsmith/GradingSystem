@@ -222,6 +222,20 @@ public class DashboardFrame extends JFrame {
     }
 
     private void addClass() {
+        List<Course> existingCourses;
+        try {
+            existingCourses = courseManager.getAllCourses();
+        } catch (RuntimeException exception) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Could not load existing classes for templates: "
+                            + exception.getMessage(),
+                    "Could not load class templates",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
+
         JTextField nameField = new JTextField(18);
         JComboBox<String> semesterField = new JComboBox<>(
                 new String[]{"Spring", "Summer", "Fall", "Winter"}
@@ -235,6 +249,27 @@ public class DashboardFrame extends JFrame {
         JComboBox<String> weightingField = new JComboBox<>(
                 new String[]{"By assignment", "By assignment type"}
         );
+        JComboBox<CourseTemplateOption> templateField = new JComboBox<>();
+        templateField.addItem(new CourseTemplateOption(null));
+        for (Course existingCourse : existingCourses) {
+            templateField.addItem(new CourseTemplateOption(existingCourse));
+        }
+        templateField.addActionListener(event -> {
+            Course template = selectedTemplate(templateField);
+            if (template == null) {
+                weightingField.setEnabled(true);
+                assignmentCountField.setValue(0);
+                return;
+            }
+
+            weightingField.setSelectedItem(
+                    "ASSIGNMENT".equals(template.getWeightingMode())
+                            ? "By assignment"
+                            : "By assignment type"
+            );
+            weightingField.setEnabled(false);
+            assignmentCountField.setValue(template.getAssignmentCount());
+        });
 
         JPanel form = new JPanel(new GridLayout(0, 2, 10, 10));
         form.add(new JLabel("Class name:"));
@@ -247,6 +282,8 @@ public class DashboardFrame extends JFrame {
         form.add(assignmentCountField);
         form.add(new JLabel("Weighting mode:"));
         form.add(weightingField);
+        form.add(new JLabel("Copy assignments from:"));
+        form.add(templateField);
 
         int choice = JOptionPane.showConfirmDialog(
                 this,
@@ -264,8 +301,10 @@ public class DashboardFrame extends JFrame {
                 ? "ASSIGNMENT"
                 : "TYPE";
 
+        Course template = selectedTemplate(templateField);
+        int createdCourseId = -1;
         try {
-            courseManager.createCourse(
+            createdCourseId = courseManager.createCourse(
                     professor,
                     nameField.getText(),
                     (String) semesterField.getSelectedItem(),
@@ -273,15 +312,44 @@ public class DashboardFrame extends JFrame {
                     (Integer) assignmentCountField.getValue(),
                     weightingMode
             );
+            if (template != null) {
+                assignmentManager.copyAssignmentsFrom(
+                        template.getId(),
+                        createdCourseId
+                );
+            }
             refreshCourses();
+            statusLabel.setText(template == null
+                    ? "Created " + nameField.getText().trim() + "."
+                    : "Created " + nameField.getText().trim()
+                            + " using " + template.getName() + " as its template.");
         } catch (RuntimeException exception) {
+            String errorMessage = exception.getMessage();
+            if (createdCourseId > 0) {
+                try {
+                    courseManager.deleteCourse(createdCourseId);
+                } catch (RuntimeException cleanupException) {
+                    exception.addSuppressed(cleanupException);
+                    errorMessage += "\nThe partially created class could not "
+                            + "be removed: " + cleanupException.getMessage();
+                }
+                refreshCourses();
+            }
             JOptionPane.showMessageDialog(
                     this,
-                    exception.getMessage(),
+                    errorMessage,
                     "Could not add class",
                     JOptionPane.ERROR_MESSAGE
             );
         }
+    }
+
+    private static Course selectedTemplate(
+            JComboBox<CourseTemplateOption> templateField
+    ) {
+        CourseTemplateOption option =
+                (CourseTemplateOption) templateField.getSelectedItem();
+        return option == null ? null : option.course();
     }
 
     private void deleteSelectedCourse() {
@@ -359,5 +427,15 @@ public class DashboardFrame extends JFrame {
                 ).setVisible(true)
         );
         loginFrame.setVisible(true);
+    }
+
+    private record CourseTemplateOption(Course course) {
+        @Override
+        public String toString() {
+            return course == null
+                    ? "Start from scratch"
+                    : course.getName() + " — " + course.getSemester()
+                            + " " + course.getYear();
+        }
     }
 }

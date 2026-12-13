@@ -30,6 +30,12 @@ public interface AssignmentDAO {
      */
     int createChild(int parentId, String name, double maxPoints, double weightInType) throws SQLException;
 
+    /** Inserts a discrete child while preserving an optional assignment weight. */
+    int createChild(int parentId, String name, double maxPoints, double weightInType, Double weight) throws SQLException;
+
+    /** Inserts a continual child under another continual assignment. */
+    int createChildContinual(int parentId, String name, double weightInType, Double weight) throws SQLException;
+
     /** Edit the maximum points for an assignment */
     void updateMaxPoints(int id, double maxPoints) throws SQLException;
 

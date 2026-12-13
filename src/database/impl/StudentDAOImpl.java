@@ -9,7 +9,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class StudentDAOImpl implements StudentDAO {
 
@@ -85,6 +87,62 @@ public class StudentDAOImpl implements StudentDAO {
             throw new RuntimeException("Database error while loading roster: " + e.getMessage(), e);
         }
         return roster;
+    }
+
+    @Override
+    public Map<String, String> getRosterNotes(int courseId) {
+        String sql = "SELECT student_id, notes FROM enrollment "
+                + "WHERE course_id = ? AND active = 1";
+        Map<String, String> notesByStudentId = new HashMap<>();
+
+        try {
+            Connection conn = DatabaseConnection.getConnection();
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setInt(1, courseId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        notesByStudentId.put(
+                                rs.getString("student_id"),
+                                rs.getString("notes")
+                        );
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(
+                    "Database error while loading student notes: "
+                            + e.getMessage(),
+                    e
+            );
+        }
+        return notesByStudentId;
+    }
+
+    @Override
+    public void updateRosterNote(int courseId, String studentId, String note) {
+        String sql = "UPDATE enrollment SET notes = ? "
+                + "WHERE course_id = ? AND student_id = ? AND active = 1";
+        String normalizedNote = note == null || note.isBlank() ? null : note;
+
+        try {
+            Connection conn = DatabaseConnection.getConnection();
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, normalizedNote);
+                ps.setInt(2, courseId);
+                ps.setString(3, studentId);
+                if (ps.executeUpdate() == 0) {
+                    throw new IllegalArgumentException(
+                            "That student is not in this class roster."
+                    );
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(
+                    "Database error while saving student note: "
+                            + e.getMessage(),
+                    e
+            );
+        }
     }
 
     private static String blankToNull(String s) {

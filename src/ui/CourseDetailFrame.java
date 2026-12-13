@@ -11,11 +11,13 @@ import services.RosterManager;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 public class CourseDetailFrame extends JFrame {
@@ -27,7 +29,7 @@ public class CourseDetailFrame extends JFrame {
     private final Runnable onBack;
 
     private final DefaultTableModel rosterModel = new DefaultTableModel(
-            new Object[]{"Student ID", "Name", "Email"},
+            new Object[]{"Student ID", "Name", "Email", "Professor notes"},
             0
     ) {
         @Override
@@ -35,6 +37,10 @@ public class CourseDetailFrame extends JFrame {
             return false;
         }
     };
+
+    private final JTable rosterTable = new JTable(rosterModel);
+    private final JButton editNoteButton =
+            new JButton("Edit note for selected student");
 
     private final JLabel rosterStatusLabel = new JLabel(" ");
 
@@ -134,10 +140,54 @@ public class CourseDetailFrame extends JFrame {
         header.add(left, BorderLayout.WEST);
         header.add(actions, BorderLayout.EAST);
 
-        JTable rosterTable = new JTable(rosterModel);
         rosterTable.setRowHeight(30);
         rosterTable.setFillsViewportHeight(true);
         rosterTable.setAutoCreateRowSorter(true);
+        rosterTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        rosterTable.getSelectionModel().addListSelectionListener(event -> {
+            if (!event.getValueIsAdjusting()) {
+                editNoteButton.setEnabled(rosterTable.getSelectedRow() >= 0);
+            }
+        });
+        rosterTable.getColumnModel().getColumn(0).setPreferredWidth(115);
+        rosterTable.getColumnModel().getColumn(1).setPreferredWidth(180);
+        rosterTable.getColumnModel().getColumn(2).setPreferredWidth(220);
+        rosterTable.getColumnModel().getColumn(3).setPreferredWidth(380);
+        rosterTable.getColumnModel().getColumn(3).setCellRenderer(
+                new DefaultTableCellRenderer() {
+                    @Override
+                    public Component getTableCellRendererComponent(
+                            JTable table,
+                            Object value,
+                            boolean isSelected,
+                            boolean hasFocus,
+                            int row,
+                            int column
+                    ) {
+                        Component component = super.getTableCellRendererComponent(
+                                table,
+                                value,
+                                isSelected,
+                                hasFocus,
+                                row,
+                                column
+                        );
+                        String note = value == null ? "" : value.toString();
+                        setText(note.replace('\n', ' ').replace('\r', ' '));
+                        setToolTipText(note.isBlank() ? null : "<html>"
+                                + note.replace("&", "&amp;")
+                                        .replace("<", "&lt;")
+                                        .replace(">", "&gt;")
+                                        .replace("\n", "<br>")
+                                        .replace("\r", "")
+                                + "</html>");
+                        return component;
+                    }
+                }
+        );
+
+        editNoteButton.setEnabled(false);
+        editNoteButton.addActionListener(event -> editSelectedStudentNote());
 
         JScrollPane rosterScrollPane = new JScrollPane(rosterTable);
         rosterScrollPane.setBorder(BorderFactory.createLineBorder(
@@ -148,6 +198,14 @@ public class CourseDetailFrame extends JFrame {
         rosterStatusLabel.setForeground(new Color(95, 105, 120));
 
         JPanel rosterPanel = new JPanel(new BorderLayout(0, 8));
+        JPanel rosterActions = new JPanel(new BorderLayout());
+        rosterActions.setOpaque(false);
+        rosterActions.add(
+                new JLabel("Notes are visible only in this class roster."),
+                BorderLayout.WEST
+        );
+        rosterActions.add(editNoteButton, BorderLayout.EAST);
+        rosterPanel.add(rosterActions, BorderLayout.NORTH);
         rosterPanel.add(rosterScrollPane, BorderLayout.CENTER);
         rosterPanel.add(rosterStatusLabel, BorderLayout.SOUTH);
 
@@ -164,13 +222,17 @@ public class CourseDetailFrame extends JFrame {
     private void refreshRoster() {
         try {
             List<Student> students = rosterManager.getRoster(course.getId());
+            Map<String, String> notesByStudentId =
+                    rosterManager.getRosterNotes(course.getId());
             rosterModel.setRowCount(0);
 
             for (Student student : students) {
+                String note = notesByStudentId.get(student.getStudentId());
                 rosterModel.addRow(new Object[]{
                         student.getStudentId(),
                         student.getName(),
-                        student.getEmail()
+                        student.getEmail(),
+                        note == null ? "" : note
                 });
             }
 
@@ -185,6 +247,54 @@ public class CourseDetailFrame extends JFrame {
             rosterStatusLabel.setText(
                     "Could not load roster: " + exception.getMessage()
             );
+        }
+    }
+
+    private void editSelectedStudentNote() {
+        int selectedViewRow = rosterTable.getSelectedRow();
+        if (selectedViewRow < 0) {
+            return;
+        }
+
+        int selectedModelRow =
+                rosterTable.convertRowIndexToModel(selectedViewRow);
+        String studentId = String.valueOf(
+                rosterModel.getValueAt(selectedModelRow, 0)
+        );
+        String studentName = String.valueOf(
+                rosterModel.getValueAt(selectedModelRow, 1)
+        );
+        String existingNote = String.valueOf(
+                rosterModel.getValueAt(selectedModelRow, 3)
+        );
+
+        JTextArea noteArea = new JTextArea(existingNote, 7, 42);
+        noteArea.setLineWrap(true);
+        noteArea.setWrapStyleWord(true);
+        JScrollPane noteScrollPane = new JScrollPane(noteArea);
+
+        int choice = JOptionPane.showConfirmDialog(
+                this,
+                noteScrollPane,
+                "Professor note — " + studentName + " (" + studentId + ")",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE
+        );
+        if (choice != JOptionPane.OK_OPTION) {
+            return;
+        }
+
+        try {
+            rosterManager.saveStudentNote(
+                    course.getId(),
+                    studentId,
+                    noteArea.getText()
+            );
+            refreshRoster();
+            rosterStatusLabel.setForeground(new Color(55, 125, 80));
+            rosterStatusLabel.setText("Saved note for " + studentName + ".");
+        } catch (RuntimeException exception) {
+            showError("Could not save the student note: " + exception.getMessage());
         }
     }
 

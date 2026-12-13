@@ -32,6 +32,23 @@ public interface AssignmentManager {
             double weightInType
     );
 
+    int addChildAssignment(
+            int parentId,
+            String name,
+            double maxPoints,
+            double weightInType,
+            Double weight
+    );
+
+    int addChildContinualAssignment(
+            int parentId,
+            String name,
+            double weightInType,
+            Double weight
+    );
+
+    void copyAssignmentsFrom(int sourceCourseId, int targetCourseId);
+
     List<Assignment> getAssignments(int courseId);
 
     List<AssignmentType> getAssignmentTypes(int courseId);
