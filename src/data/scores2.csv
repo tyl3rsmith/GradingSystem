@@ -1,0 +1,121 @@
+student_id,student_name,assignment_name,assignment_type,score
+10001,John Smith,HW1,Homework,92
+10001,John Smith,HW2,Homework,88
+10001,John Smith,HW3,Homework,95
+10001,John Smith,HW4,Homework,90
+10001,John Smith,HW5,Homework,85
+10001,John Smith,Midterm Exam,Midterm,87
+10001,John Smith,Final Exam,Final,91
+10001,John Smith,Project,Project,94
+10002,Emily Johnson,HW1,Homework,98
+10002,Emily Johnson,HW2,Homework,100
+10002,Emily Johnson,HW3,Homework,96
+10002,Emily Johnson,HW4,Homework,99
+10002,Emily Johnson,HW5,Homework,97
+10002,Emily Johnson,Midterm Exam,Midterm,95
+10002,Emily Johnson,Final Exam,Final,98
+10002,Emily Johnson,Project,Project,100
+10003,Michael Brown,HW1,Homework,75
+10003,Michael Brown,HW2,Homework,80
+10003,Michael Brown,HW3,Homework,68
+10003,Michael Brown,HW4,Homework,72
+10003,Michael Brown,HW5,Homework,78
+10003,Michael Brown,Midterm Exam,Midterm,71
+10003,Michael Brown,Final Exam,Final,74
+10003,Michael Brown,Project,Project,82
+10004,Sarah Davis,HW1,Homework,88
+10004,Sarah Davis,HW2,Homework,92
+10004,Sarah Davis,HW3,Homework,85
+10004,Sarah Davis,HW4,Homework,90
+10004,Sarah Davis,HW5,Homework,94
+10004,Sarah Davis,Midterm Exam,Midterm,84
+10004,Sarah Davis,Final Exam,Final,89
+10004,Sarah Davis,Project,Project,91
+10005,James Wilson,HW1,Homework,65
+10005,James Wilson,HW2,Homework,70
+10005,James Wilson,HW3,Homework,58
+10005,James Wilson,HW4,Homework,72
+10005,James Wilson,HW5,Homework,60
+10005,James Wilson,Midterm Exam,Midterm,62
+10005,James Wilson,Final Exam,Final,68
+10005,James Wilson,Project,Project,75
+10006,Olivia Martinez,HW1,Homework,94
+10006,Olivia Martinez,HW2,Homework,96
+10006,Olivia Martinez,HW3,Homework,91
+10006,Olivia Martinez,HW4,Homework,98
+10006,Olivia Martinez,HW5,Homework,95
+10006,Olivia Martinez,Midterm Exam,Midterm,92
+10006,Olivia Martinez,Final Exam,Final,96
+10006,Olivia Martinez,Project,Project,97
+10007,Daniel Anderson,HW1,Homework,82
+10007,Daniel Anderson,HW2,Homework,79
+10007,Daniel Anderson,HW3,Homework,85
+10007,Daniel Anderson,HW4,Homework,80
+10007,Daniel Anderson,HW5,Homework,88
+10007,Daniel Anderson,Midterm Exam,Midterm,78
+10007,Daniel Anderson,Final Exam,Final,83
+10007,Daniel Anderson,Project,Project,86
+10008,Sophia Taylor,HW1,Homework,90
+10008,Sophia Taylor,HW2,Homework,94
+10008,Sophia Taylor,HW3,Homework,89
+10008,Sophia Taylor,HW4,Homework,92
+10008,Sophia Taylor,HW5,Homework,96
+10008,Sophia Taylor,Midterm Exam,Midterm,91
+10008,Sophia Taylor,Final Exam,Final,93
+10008,Sophia Taylor,Project,Project,95
+10009,Matthew Thomas,HW1,Homework,55
+10009,Matthew Thomas,HW2,Homework,62
+10009,Matthew Thomas,HW3,Homework,70
+10009,Matthew Thomas,HW4,Homework,48
+10009,Matthew Thomas,HW5,Homework,65
+10009,Matthew Thomas,Midterm Exam,Midterm,58
+10009,Matthew Thomas,Final Exam,Final,64
+10009,Matthew Thomas,Project,Project,70
+10010,Ava Robinson,HW1,Homework,100
+10010,Ava Robinson,HW2,Homework,98
+10010,Ava Robinson,HW3,Homework,100
+10010,Ava Robinson,HW4,Homework,95
+10010,Ava Robinson,HW5,Homework,100
+10010,Ava Robinson,Midterm Exam,Midterm,99
+10010,Ava Robinson,Final Exam,Final,102
+10010,Ava Robinson,Project,Project,100
+10011,Ethan Clark,HW1,Homework,85
+10011,Ethan Clark,HW2,Homework,87
+10011,Ethan Clark,HW3,Homework,80
+10011,Ethan Clark,HW4,Homework,83
+10011,Ethan Clark,HW5,Homework,90
+10011,Ethan Clark,Midterm Exam,Midterm,81
+10011,Ethan Clark,Final Exam,Final,85
+10011,Ethan Clark,Project,Project,88
+10012,Mia Lewis,HW1,Homework,78
+10012,Mia Lewis,HW2,Homework,84
+10012,Mia Lewis,HW3,Homework,76
+10012,Mia Lewis,HW4,Homework,81
+10012,Mia Lewis,HW5,Homework,79
+10012,Mia Lewis,Midterm Exam,Midterm,80
+10012,Mia Lewis,Final Exam,Final,77
+10012,Mia Lewis,Project,Project,85
+10013,Noah Walker,HW1,Homework,91
+10013,Noah Walker,HW2,Homework,86
+10013,Noah Walker,HW3,Homework,93
+10013,Noah Walker,HW4,Homework,88
+10013,Noah Walker,HW5,Homework,90
+10013,Noah Walker,Midterm Exam,Midterm,89
+10013,Noah Walker,Final Exam,Final,87
+10013,Noah Walker,Project,Project,92
+10014,Isabella Hall,HW1,Homework,96
+10014,Isabella Hall,HW2,Homework,99
+10014,Isabella Hall,HW3,Homework,94
+10014,Isabella Hall,HW4,Homework,97
+10014,Isabella Hall,HW5,Homework,98
+10014,Isabella Hall,Midterm Exam,Midterm,97
+10014,Isabella Hall,Final Exam,Final,95
+10014,Isabella Hall,Project,Project,99
+10015,Liam Young,HW1,Homework,70
+10015,Liam Young,HW2,Homework,66
+10015,Liam Young,HW3,Homework,74
+10015,Liam Young,HW4,Homework,68
+10015,Liam Young,HW5,Homework,72
+10015,Liam Young,Midterm Exam,Midterm,69
+10015,Liam Young,Final Exam,Final,73
+10015,Liam Young,Project,Project,78
