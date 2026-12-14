@@ -200,6 +200,7 @@ public class DashboardFrame extends JFrame {
 
             CourseDetailFrame detailFrame = new CourseDetailFrame(
                     course,
+                    courseManager,
                     rosterManager,
                     gradeManager,
                     assignmentManager,

@@ -1,8 +1,10 @@
 package ui;
 
 import model.Course;
+import model.Enrollment;
 import model.Student;
 import services.AssignmentManager;
+import services.CourseManager;
 import services.GradeManager;
 import services.GradebookManager;
 import services.ImportResult;
@@ -17,11 +19,11 @@ import java.awt.*;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 public class CourseDetailFrame extends JFrame {
     private final Course course;
+    private final CourseManager courseManager;
     private final RosterManager rosterManager;
     private final GradeManager gradeManager;
     private final AssignmentManager assignmentManager;
@@ -46,6 +48,7 @@ public class CourseDetailFrame extends JFrame {
 
     public CourseDetailFrame(
             Course course,
+            CourseManager courseManager,
             RosterManager rosterManager,
             GradeManager gradeManager,
             AssignmentManager assignmentManager,
@@ -55,6 +58,7 @@ public class CourseDetailFrame extends JFrame {
         super(course.getName() + " — Class details");
 
         this.course = Objects.requireNonNull(course);
+        this.courseManager = Objects.requireNonNull(courseManager);
         this.rosterManager = Objects.requireNonNull(rosterManager);
         this.gradeManager = Objects.requireNonNull(gradeManager);
         this.assignmentManager = Objects.requireNonNull(assignmentManager);
@@ -220,25 +224,24 @@ public class CourseDetailFrame extends JFrame {
 
     private void refreshRoster() {
         try {
-            List<Student> students = rosterManager.getRoster(course.getId());
-            Map<String, String> notesByStudentId =
-                    rosterManager.getRosterNotes(course.getId());
+            List<Enrollment> enrollments =
+                courseManager.openCourse(course.getId()).getEnrollments();
             rosterModel.setRowCount(0);
 
-            for (Student student : students) {
-                String note = notesByStudentId.get(student.getStudentId());
+            for (Enrollment enrollment : enrollments) {
+                Student student = enrollment.getStudent();
                 rosterModel.addRow(new Object[]{
                         student.getStudentId(),
                         student.getName(),
                         student.getEmail(),
-                        note == null ? "" : note
+                        enrollment.getNotes()
                 });
             }
 
             rosterStatusLabel.setForeground(new Color(95, 105, 120));
-            rosterStatusLabel.setText(students.isEmpty()
+            rosterStatusLabel.setText(enrollments.isEmpty()
                     ? "No students yet. Import a roster CSV to populate this class."
-                    : students.size() + (students.size() == 1
+                    : enrollments.size() + (enrollments.size() == 1
                             ? " student enrolled."
                             : " students enrolled."));
         } catch (RuntimeException exception) {

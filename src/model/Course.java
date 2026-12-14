@@ -13,7 +13,7 @@ public class Course {
     private int assignmentCount;
     private String weightingMode;
 
-    private List<Student> students = new ArrayList<>();
+    private List<Enrollment> enrollments = new ArrayList<>();
     private List<AssignmentType> types = new ArrayList<>();
     private List<Assignment> assignments = new ArrayList<>();
     private GradingScale gradingScale;
@@ -53,12 +53,12 @@ public class Course {
         return weightingMode;
     }
 
-    public List<Student> getStudents() {
-        return List.copyOf(students);
+    public List<Enrollment> getEnrollments() {
+        return List.copyOf(enrollments);
     }
 
-    public void setStudents(List<Student> students) {
-        this.students = new ArrayList<>(students);
+    public void setEnrollments(List<Enrollment> enrollments) {
+        this.enrollments = new ArrayList<>(enrollments);
     }
 
     public List<AssignmentType> getTypes() {

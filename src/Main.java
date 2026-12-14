@@ -33,7 +33,7 @@ void main() {
         GradingScaleDAOImpl gradingScaleDAO = new GradingScaleDAOImpl();
 
         CourseManager courseManager =
-                new CourseManagerImpl(courseDAO, studentDAO, assignmentDAO, gradingScaleDAO);
+                new CourseManagerImpl(courseDAO, studentDAO, assignmentDAO, gradingScaleDAO, scoreDAO);
         AssignmentManager assignmentManager =
                 new AssignmentManagerImpl(assignmentDAO, courseDAO);
         RosterManager rosterManager =
@@ -41,10 +41,7 @@ void main() {
         GradeManager gradeManager =
                 new GradeManagerImpl(scoreDAO, studentDAO);
         GradebookManager gradebookManager =
-                new GradebookManagerImpl(
-                        courseManager,
-                        scoreDAO
-                );
+                new GradebookManagerImpl(courseManager);
 
         LoginFrame loginFrame = new LoginFrame(
                 loginManager,

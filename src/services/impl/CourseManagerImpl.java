@@ -7,11 +7,18 @@ import services.CourseManager;
 import database.AssignmentDAO;
 import database.GradingScaleDAO;
 import database.StudentDAO;
+import database.ScoreDAO;
+import database.ScoreDAO.ScoreEntry;
+import model.Enrollment;
+import model.Student;
 import model.GradingScale;
 
 
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class CourseManagerImpl implements CourseManager {
 
@@ -19,12 +26,14 @@ public class CourseManagerImpl implements CourseManager {
     private final StudentDAO studentDAO;
     private final AssignmentDAO assignmentDAO;
     private final GradingScaleDAO gradingScaleDAO;
+    private final ScoreDAO scoreDAO;
 
-    public CourseManagerImpl(CourseDAO courseDAO, StudentDAO studentDAO, AssignmentDAO assignmentDAO, GradingScaleDAO gradingScaleDAO) {
+    public CourseManagerImpl(CourseDAO courseDAO, StudentDAO studentDAO, AssignmentDAO assignmentDAO, GradingScaleDAO gradingScaleDAO, ScoreDAO scoreDAO) {
         this.courseDAO = courseDAO;
         this.studentDAO = studentDAO;
         this.assignmentDAO = assignmentDAO;
         this.gradingScaleDAO = gradingScaleDAO;
+        this.scoreDAO = scoreDAO;
     }
 
     @Override
@@ -95,7 +104,8 @@ public class CourseManagerImpl implements CourseManager {
     public Course openCourse(int courseId) {
         Course course = getCourseById(courseId);
         try {
-            course.setStudents(studentDAO.getRoster(courseId));
+            List<Student> students = studentDAO.getRoster(courseId);
+            course.setEnrollments(buildEnrollments(courseId, students));
             course.setTypes(assignmentDAO.findTypesByCourse(courseId));
             course.setAssignments(assignmentDAO.findByCourse(courseId));
             GradingScale scale = gradingScaleDAO.findByCourse(courseId);
@@ -104,6 +114,30 @@ public class CourseManagerImpl implements CourseManager {
             throw new IllegalStateException("Could not load the course: " + e.getMessage(), e);
         }
         return course;
+    }
+
+    private List<Enrollment> buildEnrollments(int courseId, List<Student> students) {
+        Map<String, String> notes = studentDAO.getRosterNotes(courseId);
+
+        Map<String, Map<Integer, Double>> scoresByStudent = new HashMap<>();
+        for (ScoreEntry entry : scoreDAO.getScores(courseId)) {
+            if (entry.points() == null) {
+                continue;
+            }
+            scoresByStudent
+                    .computeIfAbsent(entry.studentId(), ignored -> new HashMap<>())
+                    .put(entry.assignmentId(), entry.points());
+        }
+
+        List<Enrollment> enrollments = new ArrayList<>();
+        for (Student student : students) {
+            enrollments.add(new Enrollment(
+                    student,
+                    notes.get(student.getStudentId()),
+                    scoresByStudent.getOrDefault(student.getStudentId(), Map.of())
+            ));
+        }
+        return enrollments;
     }
 
     @Override
