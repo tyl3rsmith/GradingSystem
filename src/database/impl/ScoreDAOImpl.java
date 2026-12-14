@@ -14,37 +14,6 @@ import java.util.List;
 public class ScoreDAOImpl implements ScoreDAO {
 
     @Override
-    public AssignmentInfo findAssignment(int courseId, String assignmentName) {
-        String sql = "SELECT a.id, a.name, t.name AS type_name, a.max_points FROM assignment a "
-                + "JOIN assignment_type t ON t.id = a.type_id "
-                + "WHERE a.course_id = ? AND LOWER(a.name) = LOWER(?)";
-        try {
-            Connection conn = DatabaseConnection.getConnection();
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setInt(1, courseId);
-                ps.setString(2, assignmentName);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (!rs.next()) {
-                        return null;
-                    }
-                    double max = rs.getDouble("max_points");
-                    Double maxPoints = rs.wasNull() ? null : max;
-                    return new AssignmentInfo(
-                            rs.getInt("id"),
-                            rs.getString("name"),
-                            rs.getString("type_name"),
-                            maxPoints
-                    );
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(
-                    "Database error while looking up assignment: " + e.getMessage(), e
-            );
-        }
-    }
-
-    @Override
     public void saveScore(
             int courseId,
             String studentId,
@@ -107,23 +76,5 @@ public class ScoreDAOImpl implements ScoreDAO {
 
         return scores;
     }
-
-    @Override
-    public int countScores(int courseId) {
-        String sql = "SELECT COUNT(*) FROM score WHERE course_id = ?";
-        try {
-            Connection conn = DatabaseConnection.getConnection();
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setInt(1, courseId);
-                try (ResultSet rs = ps.executeQuery()) {
-                    rs.next();
-                    return rs.getInt(1);
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(
-                    "Database error while counting scores: " + e.getMessage(), e
-            );
-        }
-    }
+    
 }

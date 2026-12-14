@@ -151,7 +151,8 @@ public class DashboardFrame extends JFrame {
 
     private void refreshCourses() {
         try {
-            List<Course> courses = courseManager.getAllCourses();
+            courseManager.loadCourses(professor);
+            List<Course> courses = professor.getCourses();
             tableModel.setRowCount(0);
 
             for (Course course : courses) {
@@ -225,7 +226,8 @@ public class DashboardFrame extends JFrame {
     private void addClass() {
         List<Course> existingCourses;
         try {
-            existingCourses = courseManager.getAllCourses();
+            courseManager.loadCourses(professor);
+            existingCourses = professor.getCourses();
         } catch (RuntimeException exception) {
             JOptionPane.showMessageDialog(
                     this,

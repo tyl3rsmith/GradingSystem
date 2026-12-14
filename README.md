@@ -1,322 +1,113 @@
-# Grading System: Requirements, Timeline, and Class Structure
-
-## 1. Project Overview
-
-The system is designed for a single professor who needs to manage classes, assignments, student rosters, and grades.
-
-The primary goal is to support the complete grading workflow:
-
-**Log in → Create Class → Define Assignments, Weights, and Grading Rubric → Add Students → Upload Scores → Validate & Reconcile → Calculate Grades**
-
-The professor is the only user. Students do not have access to the system or their grades.
-
----
-
-## 2. Requirements
-
-### 2.1 High Priority: Core Workflow
-
-#### Class Setup
-
-- Professor logs into the system.
-- Create a class with:
-    - Class name
-    - Semester
-    - Year
-    - Assignment Count
-- A semester can contain multiple classes.
-- Each class owns its roster, assignments, and grading scale.
-
-*note class data can be reimported as a template in other semesters*
-
-#### Roster Import
-
-- Import students using a CSV file.
-- Each student will have:
-    - Name
-    - Student ID (required)
-    - Email
-
-#### Assignments, Types, and Weights
-
-- Create assignments, associate them with weights, define their max score.
-- Alternatively, categorize assignments by assignment type and assign weights to each type.
-- Assignment types must have their weights defined when they are first created.
-- Provide default grading criteria that the professor can customize.
-- Support different assignment types, such as:
-    - Homework
-    - Exams
-    - Projects
-
-#### Score Upload
-
-Upload student scores using CSV files.
-
-Potential format:
-
-| Assignment Name | Assignment Type | Grade | Student ID | Student Name |
-| --- | --- | --- | --- | --- |
-| Homework 1 | Homework | 95 | U12345678 | Tyler Smith |
-| Midterm | Exam | 88 | U12345678 | Tyler Smith |
-- Student ID ****will be cross verified to make sure the student exists in the class first. If they don’t exist add them to the class.
-- Support uploading scores individually or in batches.
-- Validate uploaded scores before accepting them, any invalid ones will be flagged and prompted to fix immediately.
-- Allow the professor to trigger grade calculation with a button.
-
-#### Grade Calculation Rules
-
-- Student percentages can exceed 100% when bonus points are added.
-- Dropped assignments have their weight set to 0.
-- Dropped assignments are excluded from grade calculations.
-- Grade calculations must account for assignment weights.
-
-#### Validation
-
-Validation must protect the integrity of grade calculations.
-
-- Assignment type weights must add up to 1 (100%).
-- Flag an error when weights do not add up to 1.
-- Gather maximum points for every assignment.
-- Allow the professor to modify maximum points.
-- Prevent score changes that would invalidate the calculation.
-- Validate scores across assignments and students.
-- Validate that uploaded student IDs belong to the class roster.
-- Validate all relevant data before calculating grades.
-
-#### Access and Permissions
-
-- Only the professor can access the system.
-- Students cannot access grades.
-- No concurrent access is required.
-- Only one professor uses the system.
-
-#### End-of-Semester Reconciliation
-
-- Import an updated student roster.
-- Reconcile the updated roster against the existing class roster.
-- Add new students from the updated roster.
-- Ignore scores belonging to students who are no longer on the updated roster.
-- Calculate final grades only for students on the updated roster.
-
----
-
-### 2.2 Medium Priority: Reuse and Convenience
-
-#### Reuse Across Semesters
-
-- Access previous classes' assignment types and rubric weights.
-- Reuse previous semester configurations.
-- Allow the professor to edit reused weights.
-- Provide a section to import previous assignment data.
-- Support reusable class templates.
-
-#### Bonus Points and Notes
-
-- Allow the professor to add notes to student records.
-- Notes can explain bonuses or special grading circumstances.
-- Display notes alongside the corresponding student record.
-
-#### Assignment Modes
-
-- Support continual assignments.
-- Support discrete assignments.
-- Continual assignments may contain multiple smaller assignments weighed differently.
-
-#### Views
-
-- Browse classes.
-- Browse students and their notes.
-- Browse grades.
-- Browse semesters.
-
----
-
-### 2.3 Low Priority: Nice to Have
-
-- Sort students by grade.
-- Display grade distributions.
-- Any other additional grade statistics like mean, median, max, min, etc.
-
----
-
-## 3. Design Decisions
-
-### 3.1 Score Upload:
-
-Agree on a csv file format for uploading student scores
-
-### 3.2 Dropped Assignments and Weight Validation
-
-Determine how the weight-sum-to-1 rule should work when assignments are dropped.
-
-Two possible approaches:
-
-**Option A: Renormalize Remaining Weights**
-
-- Set the dropped assignment's weight to 0.
-- Redistribute or normalize the remaining weights.
-- Ensure the remaining weights sum to 1.
-
-**Option B: Preserve Original Weights**
-
-- Set the dropped assignment's weight to 0.
-- Keep all other weights unchanged.
-- Validate the original grading configuration separately.
-- Exclude the dropped assignment from the calculation.
-
-### 3.3 Roster Reconciliation
-
-The reconciliation process should follow these rules:
-
-1. Import the updated roster.
-2. Compare it against the existing roster.
-3. Add new students.
-4. Ignore scores associated with students no longer on the roster.
-5. Calculate grades only for students on the updated roster.
-
----
-
-## 4. Project Timeline
-
-| Date | Phase | Deliverable |
-| --- | --- | --- |
-| Dec 4 – Dec 10 | Key coding dates | Core implementation |
-| Dec 11 – Dec 13 | Testing, debugging, and polish | Tested and polished system |
-| **Dec 12** | **Hard deadline** | **Testing and debugging completed** |
-| **Dec 15, 3–5 PM** | **Presentation** | **Live demonstration and Q&A** |
-
-### Presentation Format
-
-**Total time: 20 minutes**
-
-- 15 minutes: Live demonstration
-- 5 minutes: Questions and answers
-
-#### Presentation Requirements
-
-- Prepare all necessary files.
-- Demonstrate the system live.
-- The professor walks through the scenarios she wants to run (A, B, C, and D).
-- The design document is an important component of the design score.
-
----
-
-## 5. Potential Class Structure
-
-### 5.1 Core Classes
-
-| Class | Responsibilities | Possible Attributes |
-| --- | --- | --- |
-| `Student` | Represents a student enrolled in a class. | Name, student ID, email, notes |
-| `Class` | Represents an individual course offering. Owns its roster, assignments, and grading scale. | Name, semester, year, roster |
-| `Roster` | Manages students enrolled in a class and supports roster reconciliation. | Collection of students |
-| `Assignment` | Represents an assignment and its grading information. | Name, type, weight, max points, dropped flag |
-| `Professor` | Represents the single system user and manages semesters. | Login information, semesters |
-| `Template` | Stores reusable class configurations. | Assignment types, weights, grading criteria |
-| `GradingScale` | Defines the grading thresholds and default grading criteria. | Grade boundaries |
-| `Semester` | Contains classes and provides access to previous class configurations. | Semester name, year, classes |
-| `AssignmentType` | Defines the supported assignment categories. | Homework, Exam, Project, etc. |
-
-### 5.2 Supporting Classes
-
-| Class | Responsibilities |
-| --- | --- |
-| `CSVImporter` | Parses uploaded CSV files and passes records to validation. |
-| `Validator` | Validates weights, scores, maximum points, and roster membership. |
-| `GradeCalculator` | Calculates student grades using the configured grading rules. |
-
-### 5.3 Assignment Structure
-
-The `Assignment` class may use the **Composite Design Pattern**.
-
-- A discrete assignment represents a single assignment.
-- A continual assignment can contain multiple smaller assignments.
-- Both can be treated uniformly through a shared assignment interface.
-
-Example:
-
-```
-Assignment
-├── Homework 1
-├── Homework 2
-└── Homework 3
-
-Continual Assignment
-├── Weekly Assignment 1
-├── Weekly Assignment 2
-└── Weekly Assignment 3
-```
-
----
-
-## 6. Design Patterns
-
-| Design Pattern | Potential Application | Purpose |
-| --- | --- | --- |
-| **Composite** | Assignments | Allows continual assignments to contain smaller assignments while treating both uniformly. |
-| **Factory** | Class creation | Creates classes using templates, including default assignment types and weights. |
-| **Strategy** | Grade calculation | Allows different grading strategies, such as assignment-based weighting, type-based weighting, and drop rules. |
-
----
-
-## 7. Summary of System Workflow
-
-### Phase 1: Class, Assignment, and Roster Init
-
-1. Professor logs in.
-2. Creates a class or uses a template class
-3. Defines the semester and year.
-4. Sets the assignment count if known or inferred from template class
-5. Configures assignment types and weights.
-6. Configures the grading scale.
-7. Imports the student roster.
-
-### Phase 2: Assignment + Grade Upload
-
-1. Professor creates assignments.
-2. Associates assignments with assignment types.
-3. Defines maximum points.
-4. Uploads student scores.
-5. System validates uploaded data.
-6. Professor resolves validation errors.
-
-### Phase 3: End-of-Semester Reconciliation and Final Grades
-
-1. Professor imports the updated roster.
-2. System reconciles the new roster with the existing roster.
-3. New students are added.
-4. Students no longer on the roster are excluded.
-5. Final scores are imported.
-6. System validates the final data.
-7. Professor triggers final grade calculation.
-
----
-
-## 8. Implementation Priorities
-
-### First: Core Functionality
-
-1. Professor login
-2. Class creation
-3. Semester management
-4. Student roster import
-5. Assignment creation
-6. Assignment type and weight configuration
-7. CSV score upload
-8. Input validation
-9. Grade calculation
-10. Dropped assignment handling
-
-### Second: Reusability and Convenience
-
-1. Class templates
-2. Previous semester configuration reuse
-3. Student notes
-4. Continual and discrete assignment support
-5. Roster reconciliation
-
-### Third: Additional Nice to Haves
-
-1. Grade sorting
-2. Grade distribution
-3. Additional statistics
+# CS611 - Final Project
+## Grading System
+
+Mark Noonan
+Tyler Smith
+Eshaann Sharma
+
+## Files:
+Main.java: Creates the DAOs and managers, connects them, and opens the login window
+
+### model
+Professor.java: Stores the logged-in professor and the list of courses they own
+Course.java: Stores a class and everything in it: its semester, enrollments, assignment types, assignments, grading scale, and grading strategy. Calculates a student's grade by passing it to its strategy
+Semester.java: Stores the term and year a course runs in
+Enrollment.java: Connects one student to one course and holds that student's notes and scores for the course
+Student.java: Stores a student's ID, name, and email
+GradingScale.java: Turns a percentage into a letter grade using a list of cutoffs (BU's scale by default)
+GradeBoundary.java: Stores one letter grade and the minimum percentage needed for it
+StudentGrade.java: Stores one row of the gradebook: a student, their points, their percentage, and their letter grade
+
+### model/CompositeAssignment
+Assignment.java: Interface shared by every assignment, single or grouped
+AbstractAssignment.java: Stores the name, type, weights, and dropped status shared by every assignment
+DiscreteAssignment.java: A single graded assignment with a maximum number of points (the leaf)
+ContinualAssignment.java: A group of assignments, such as weekly quizzes, graded as the weighted average of its children (the composite)
+AssignmentType.java: Stores a category of assignment, such as Homework or Exam, and its weight
+
+### model/GradeStrategy
+GradeStrategy.java: Interface for a way of calculating a grade from a course's assignments and a student's scores
+TypeWeightStrategy.java: Averages each assignment type, then combines the types using their weights
+AssignmentWeightStrategy.java: Combines the top-level assignments using each one's own course weight
+
+### services
+CourseManager.java / CourseManagerImpl.java: Creates and deletes courses, loads a professor's courses, and opens a course into a full Course object
+AssignmentManager.java / AssignmentManagerImpl.java: Creates, edits, drops, and deletes assignments and types, checks them against the course's weighting mode, and copies a template course's setup into a new course
+RosterManager.java / RosterManagerImpl.java: Imports a roster CSV and saves professor notes
+GradeManager.java / GradeManagerImpl.java: Imports a scores CSV and checks every row against the opened course
+GradebookManager.java / GradebookManagerImpl.java: Builds the gradebook rows for an opened course
+LoginManager.java / LoginManagerImpl.java: Checks a username and password and returns the Professor
+ImportResult.java: Stores the number of rows saved and the errors and warnings from an import
+
+### database
+DatabaseConnection.java: Opens the shared SQLite connection and creates the data folder if needed
+SchemaInitializer.java: Creates the tables on first run and adds the demo professor
+CourseDAO.java, AssignmentDAO.java, StudentDAO.java, ScoreDAO.java, GradingScaleDAO.java, ProfessorDAO.java: Interfaces for reading and writing each table
+database/impl/*DAOImpl.java: The SQL for each DAO interface
+
+### csv
+CSVReader.java: Reads a CSV file into rows
+CSVValidator.java: Finds header columns, reads values by column name, and skips blank rows
+CSVWriter.java: Writes the gradebook to a CSV file
+
+### ui
+LoginFrame.java: The login window
+DashboardFrame.java: The list of the professor's classes, with buttons to open, add (from scratch or from a template), and delete a class
+CourseDetailFrame.java: One class's page, with the Roster and Gradebook tabs and the import buttons
+AssignmentSetupFrame.java: Adds and edits assignment types, assignments, continual groups, and their child assignments
+GradebookPanel.java: Shows every student's scores, total, and letter grade, plus the class average, median, and grade distribution chart, and exports the gradebook to CSV
+
+### src/data (demo files)
+roster.csv: 15 students
+scores.csv: Homework 1-3 and a Midterm for each student
+scores_with_final_quiz.csv: Homework 1-3, Quiz 1-3, a Final Quiz, and a Midterm for each student
+
+
+## Notes
+1. The system is built for a single professor. The database starts with one demo account
+   (username: username, password: password)
+2. All data is saved in a SQLite database at data/grading.db, which is created on the first run.
+   Classes, rosters, notes, assignments, and scores are still there after the app is closed and reopened.
+   Deleting data/grading.db resets the app to the demo account with no classes
+3. The code is split into layers: the UI calls the managers, the managers call the DAOs, and only the
+   DAOs contain SQL. The model classes have no database code
+4. Opening a class builds a full Course object (its enrollments, types, assignments, and grading scale).
+   The roster, gradebook, score import, and copy class all read from that object
+5. Assignments use the Composite pattern. A ContinualAssignment is an Assignment that holds other
+   Assignments, so a group of weekly quizzes is graded, displayed, imported, and copied the same way
+   as a single assignment
+6. Grading uses the Strategy pattern. Each Course holds a GradeStrategy chosen by its weighting mode, and
+   Course.calculateGrade() passes the work to it:
+   - By assignment type: each type has a weight (Homework 30%), and assignments split their type's weight
+   - By assignment: each top-level assignment has its own course weight (Midterm 40%)
+7. Weights inside a type or group are relative: three homeworks at 100 each split their type's weight evenly
+8. Grades are not stored. They are calculated from the saved scores each time the gradebook is shown,
+   so they always match the current scores and weights
+9. A missing score counts as 0. Dropped assignments are left out of the grade. A score above the
+   maximum is kept as bonus and reported as a warning
+10. Scores CSV assignment names must match the assignments in Assignment setup (case does not matter).
+    If the file has an assignment_type column, it must match the assignment's type
+11. Every row of an import is checked, and the result shows how many rows were saved along with each error
+    and warning and its line number. Importing scores again overwrites the old scores
+12. A new class can copy its assignment types and assignments from an existing class. The new class uses
+    the same weighting mode as the class it copies from
+13. Professor notes belong to a student's enrollment, so the same student can have different notes in
+    different classes
+
+## CSV formats
+Roster: student_id is required, student_name and email are optional
+    student_name,student_id,email
+    John Smith,10001,john.smith@example.com
+
+Scores: student_id, assignment_name, and score are required, student_name and assignment_type are optional
+    student_id,student_name,assignment_name,assignment_type,score
+    10001,John Smith,Homework 1,Homework,96
+
+## How to compile and run
+1. Navigate to the project directory that contains the src and lib folders
+2. Run the following command:
+   javac -d out $(find src -name "*.java")
+   java --enable-native-access=ALL-UNNAMED -cp "out:lib/*" Main
+3. Log in with username: username and password: password
+4. To try the demo data: Add class, set up the assignments in Assignment setup, then use
+   Import roster CSV with src/data/roster.csv and Import scores CSV with src/data/scores_with_final_quiz.csv

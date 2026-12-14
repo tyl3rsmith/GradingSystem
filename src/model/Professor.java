@@ -1,5 +1,8 @@
 package model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Professor {
 
     private int id;
@@ -7,6 +10,7 @@ public class Professor {
     private String lastName;
     private String username;
     private String password;
+    private List<Course> courses = new ArrayList<>();
 
     public Professor(int id, String firstName, String lastName, String username, String password) {
         this.id = id;
@@ -31,5 +35,13 @@ public class Professor {
 
     public String getPassword() {
         return password;
+    }
+
+    public List<Course> getCourses() {
+        return List.copyOf(courses);
+    }
+
+    public void setCourses(List<Course> courses) {
+        this.courses = new ArrayList<>(courses);
     }
 }

@@ -2,9 +2,9 @@ package model;
 
 import model.CompositeAssignment.Assignment;
 import model.CompositeAssignment.AssignmentType;
-import services.GradeStrategy.AssignmentWeightStrategy;
-import services.GradeStrategy.GradeStrategy;
-import services.GradeStrategy.TypeWeightStrategy;
+import model.GradeStrategy.AssignmentWeightStrategy;
+import model.GradeStrategy.GradeStrategy;
+import model.GradeStrategy.TypeWeightStrategy;
 
 import java.util.ArrayList;
 import java.util.List;

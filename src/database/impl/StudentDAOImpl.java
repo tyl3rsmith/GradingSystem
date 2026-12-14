@@ -51,23 +51,6 @@ public class StudentDAOImpl implements StudentDAO {
     }
 
     @Override
-    public boolean isEnrolled(int courseId, String studentId) {
-        String sql = "SELECT 1 FROM enrollment WHERE course_id = ? AND student_id = ? AND active = 1";
-        try {
-            Connection conn = DatabaseConnection.getConnection();
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setInt(1, courseId);
-                ps.setString(2, studentId);
-                try (ResultSet rs = ps.executeQuery()) {
-                    return rs.next();
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Database error while checking enrollment: " + e.getMessage(), e);
-        }
-    }
-
-    @Override
     public List<Student> getRoster(int courseId) {
         String sql = "SELECT s.student_id, s.name, s.email FROM student s "
                 + "JOIN enrollment e ON e.student_id = s.student_id "

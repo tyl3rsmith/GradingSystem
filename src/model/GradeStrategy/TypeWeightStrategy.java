@@ -1,4 +1,4 @@
-package services.GradeStrategy;
+package model.GradeStrategy;
 
 import model.CompositeAssignment.Assignment;
 

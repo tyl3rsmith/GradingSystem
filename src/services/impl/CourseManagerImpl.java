@@ -141,25 +141,9 @@ public class CourseManagerImpl implements CourseManager {
     }
 
     @Override
-    public List<Course> getAllCourses(String semester, int year) {
-        if (semester == null || semester.isBlank()) {
-            throw new IllegalArgumentException("Semester is required.");
-        }
-        if (year < 2000 || year > 2100) {
-            throw new IllegalArgumentException("Invalid year.");
-        }
-
+    public void loadCourses(Professor professor) {
         try {
-            return courseDAO.getCourses(semester.trim(), year);
-        } catch (SQLException e) {
-            throw new IllegalStateException("Could not load courses: " + e.getMessage(), e);
-        }
-    }
-
-    @Override
-    public List<Course> getAllCourses() {
-        try {
-            return courseDAO.getCourses();
+            professor.setCourses(courseDAO.getCourses(professor.getId()));
         } catch (SQLException e) {
             throw new IllegalStateException("Could not load courses: " + e.getMessage(), e);
         }

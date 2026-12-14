@@ -72,30 +72,14 @@ public class CourseDAOImpl implements CourseDAO {
     }
 
     @Override
-    public List<Course> getCourses() throws SQLException {
-        String sql = "SELECT " + COURSE_COLUMNS + " FROM course c";
-        List<Course> courses = new ArrayList<>();
-
-        Connection db = DatabaseConnection.getConnection();
-        try (PreparedStatement pstmt = db.prepareStatement(sql);
-             ResultSet rs = pstmt.executeQuery()) {
-            while (rs.next()) {
-                courses.add(mapRow(rs));
-            }
-        }
-        return courses;
-    }
-
-    @Override
-    public List<Course> getCourses(String semester, int year) throws SQLException {
+    public List<Course> getCourses(int professorId) throws SQLException {
         String sql = "SELECT " + COURSE_COLUMNS + " FROM course c "
-                + "WHERE c.semester = ? AND c.year = ?";
+                + "WHERE c.professor_id = ?";
         List<Course> courses = new ArrayList<>();
 
         Connection db = DatabaseConnection.getConnection();
         try (PreparedStatement pstmt = db.prepareStatement(sql)) {
-            pstmt.setString(1, semester);
-            pstmt.setInt(2, year);
+            pstmt.setInt(1, professorId);
 
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
