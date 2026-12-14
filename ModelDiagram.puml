@@ -1,0 +1,70 @@
+
+@startuml GradingModel
+title Grading System - Model Class Diagram
+
+top to bottom direction
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+package "Course Model" {
+    class Professor
+    class Course {
+        semester: Semester
+        enrollments: List<Enrollment>
+        assignments: List<Assignment>
+        types: List<AssignmentType>
+        gradingScale: GradingScale
+        gradeStrategy: GradeStrategy
+        + calculateGrade()
+    }
+    class Semester
+    class Student
+    class Enrollment {
+        notes: String
+        scores: Map<Integer, Double>
+        active: boolean
+    }
+    class GradingScale
+    class GradeBoundary
+    class StudentGrade
+}
+
+Professor "1" -- "0..*" Course
+Course *-- Semester
+Course *-- "0..*" Enrollment
+Enrollment --> Student
+Course *-- "0..*" AssignmentType
+Course o-- "0..*" Assignment
+Course --> GradingScale
+GradingScale *-- GradeBoundary
+Course --> GradeStrategy
+Course ..> StudentGrade
+
+package "Composite Pattern" {
+    interface Assignment
+    abstract class AbstractAssignment
+    class DiscreteAssignment
+    class ContinualAssignment {
+        children: List<Assignment>
+    }
+}
+
+Assignment <|.. AbstractAssignment
+AbstractAssignment <|-- DiscreteAssignment
+AbstractAssignment <|-- ContinualAssignment
+ContinualAssignment *-- "0..*" Assignment
+AbstractAssignment --> AssignmentType
+
+package "Strategy Pattern" {
+    interface GradeStrategy {
+        + calculate()
+    }
+    class TypeWeightStrategy
+    class AssignmentWeightStrategy
+}
+
+GradeStrategy <|.. TypeWeightStrategy
+GradeStrategy <|.. AssignmentWeightStrategy
+
+@enduml

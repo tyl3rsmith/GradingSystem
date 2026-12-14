@@ -1,0 +1,47 @@
+@startuml GradingUI
+title Grading System - UI Architecture
+
+top to bottom direction
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+package "User Interface" {
+    class LoginFrame
+    class DashboardFrame
+    class CourseDetailFrame
+    class AssignmentSetupFrame
+    class GradebookPanel
+}
+
+package "Services" {
+    interface LoginManager
+    interface CourseManager
+    interface AssignmentManager
+    interface RosterManager
+    interface GradeManager
+    interface GradebookManager
+}
+
+package "CSV" {
+    class CSVReader
+    class CSVValidator
+    class CSVWriter
+}
+
+LoginFrame ..> LoginManager
+DashboardFrame ..> CourseManager
+CourseDetailFrame ..> CourseManager
+CourseDetailFrame ..> RosterManager
+CourseDetailFrame ..> GradeManager
+AssignmentSetupFrame ..> AssignmentManager
+GradebookPanel ..> CourseManager
+GradebookPanel ..> GradebookManager
+GradebookPanel ..> CSVWriter
+
+RosterManager ..> CSVReader
+RosterManager ..> CSVValidator
+GradeManager ..> CSVReader
+GradeManager ..> CSVValidator
+
+@enduml

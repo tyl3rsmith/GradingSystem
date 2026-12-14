@@ -1,0 +1,86 @@
+@startuml GradingServices
+title Grading System - Services and Database
+
+top to bottom direction
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+package "Services" {
+    interface CourseManager
+    interface AssignmentManager
+    interface RosterManager
+    interface GradeManager
+    interface GradebookManager
+    interface LoginManager
+
+    class CourseManagerImpl
+    class AssignmentManagerImpl
+    class RosterManagerImpl
+    class GradeManagerImpl
+    class GradebookManagerImpl
+    class LoginManagerImpl
+
+    class ImportResult
+    class RosterPreview
+}
+
+CourseManager <|.. CourseManagerImpl
+AssignmentManager <|.. AssignmentManagerImpl
+RosterManager <|.. RosterManagerImpl
+GradeManager <|.. GradeManagerImpl
+GradebookManager <|.. GradebookManagerImpl
+LoginManager <|.. LoginManagerImpl
+
+package "DAO Interfaces" {
+    interface CourseDAO
+    interface AssignmentDAO
+    interface StudentDAO
+    interface ScoreDAO
+    interface GradingScaleDAO
+    interface ProfessorDAO
+}
+
+package "DAO Implementations" {
+    class CourseDAOImpl
+    class AssignmentDAOImpl
+    class StudentDAOImpl
+    class ScoreDAOImpl
+    class GradingScaleDAOImpl
+    class ProfessorDAOImpl
+}
+
+CourseDAO <|.. CourseDAOImpl
+AssignmentDAO <|.. AssignmentDAOImpl
+StudentDAO <|.. StudentDAOImpl
+ScoreDAO <|.. ScoreDAOImpl
+GradingScaleDAO <|.. GradingScaleDAOImpl
+ProfessorDAO <|.. ProfessorDAOImpl
+
+CourseManagerImpl ..> CourseDAO
+CourseManagerImpl ..> AssignmentDAO
+CourseManagerImpl ..> StudentDAO
+CourseManagerImpl ..> ScoreDAO
+CourseManagerImpl ..> GradingScaleDAO
+
+AssignmentManagerImpl ..> AssignmentDAO
+RosterManagerImpl ..> StudentDAO
+GradeManagerImpl ..> ScoreDAO
+LoginManagerImpl ..> ProfessorDAO
+
+RosterManagerImpl ..> RosterPreview
+RosterManagerImpl ..> ImportResult
+GradeManagerImpl ..> ImportResult
+
+class DatabaseConnection
+class SchemaInitializer
+
+CourseDAOImpl ..> DatabaseConnection
+AssignmentDAOImpl ..> DatabaseConnection
+StudentDAOImpl ..> DatabaseConnection
+ScoreDAOImpl ..> DatabaseConnection
+GradingScaleDAOImpl ..> DatabaseConnection
+ProfessorDAOImpl ..> DatabaseConnection
+SchemaInitializer ..> DatabaseConnection
+
+@enduml
