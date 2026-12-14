@@ -39,7 +39,7 @@ void main() {
         RosterManager rosterManager =
                 new RosterManagerImpl(studentDAO);
         GradeManager gradeManager =
-                new GradeManagerImpl(scoreDAO, studentDAO);
+                new GradeManagerImpl(scoreDAO, courseManager);
         GradebookManager gradebookManager =
                 new GradebookManagerImpl(courseManager);
 

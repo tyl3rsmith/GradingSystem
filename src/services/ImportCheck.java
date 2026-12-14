@@ -1,9 +1,13 @@
 package services;
 
 import database.DatabaseConnection;
+import database.impl.AssignmentDAOImpl;
+import database.impl.CourseDAOImpl;
+import database.impl.GradingScaleDAOImpl;
 import database.impl.ScoreDAOImpl;
 import database.impl.StudentDAOImpl;
 import model.Student;
+import services.impl.CourseManagerImpl;
 import services.impl.GradeManagerImpl;
 import services.impl.RosterManagerImpl;
 
@@ -30,7 +34,10 @@ public class ImportCheck {
 
             StudentDAOImpl studentDAO = new StudentDAOImpl();
             RosterManager rosterManager = new RosterManagerImpl(studentDAO);
-            GradeManager gradeManager = new GradeManagerImpl(new ScoreDAOImpl(), studentDAO);
+            ScoreDAOImpl scoreDAO = new ScoreDAOImpl();
+            CourseManager courseManager = new CourseManagerImpl(new CourseDAOImpl(), studentDAO,
+                    new AssignmentDAOImpl(), new GradingScaleDAOImpl(), scoreDAO);
+            GradeManager gradeManager = new GradeManagerImpl(scoreDAO, courseManager);
 
             ImportResult roster = rosterManager.importRoster(courseId, rosterPath);
             print("Roster import: " + rosterPath, roster);
