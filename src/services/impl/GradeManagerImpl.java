@@ -51,11 +51,15 @@ public class GradeManagerImpl implements GradeManager {
         Course course = courseManager.openCourse(courseId);
         Map<String, Assignment> assignmentsByName = new HashMap<>();
         collectAssignments(course.getAssignments(), assignmentsByName);
+
         Set<String> enrolledIds = new HashSet<>();
         for (Enrollment enrollment : course.getEnrollments()) {
-            enrolledIds.add(enrollment.getStudent().getStudentId());
+            if (enrollment.isActive()) {
+                enrolledIds.add(enrollment.getStudent().getStudentId());
+            }
         }
 
+        List<PendingScore> pendingScores = new java.util.ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (int i = 1; i < rows.size(); i++) {
             int line = i + 1;
@@ -115,9 +119,20 @@ public class GradeManagerImpl implements GradeManager {
                 }
             }
 
-            scoreDAO.saveScore(courseId, id, assignment.getId(), points);
+            pendingScores.add(new PendingScore(id, assignment.getId(), points));
+        }
+
+        // Do not save anything if validation found errors.
+        if (result.hasErrors()) {
+            return result;
+        }
+
+        // Save all validated scores.
+        for (PendingScore pending : pendingScores) {
+            scoreDAO.saveScore(courseId, pending.studentId(), pending.assignmentId(), pending.points());
             result.addSaved();
         }
+
         return result;
     }
 
@@ -133,5 +148,7 @@ public class GradeManagerImpl implements GradeManager {
     private static String formatPoints(double value) {
         return value == Math.rint(value) ? String.valueOf((long) value) : String.valueOf(value);
     }
+
+    private record PendingScore(String studentId, int assignmentId, Double points) {}
 
 }

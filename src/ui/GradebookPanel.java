@@ -12,6 +12,7 @@ import services.GradebookManager;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.io.File;
@@ -30,7 +31,7 @@ public class GradebookPanel extends JPanel {
     private final GradebookManager gradebookManager;
 
     private final DefaultTableModel tableModel = new DefaultTableModel(
-            new Object[]{"Student ID", "Student", "Total", "Letter"},
+            new Object[]{"Active", "Student ID", "Student", "Total", "Letter"},
             0
     ) {
         @Override
@@ -106,6 +107,9 @@ public class GradebookPanel extends JPanel {
         table.setAutoCreateRowSorter(true);
         table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
 
+        configureTableRenderer();
+        table.removeColumn(table.getColumnModel().getColumn(0));
+
         statusLabel.setBorder(new EmptyBorder(2, 2, 0, 2));
 
         add(top, BorderLayout.NORTH);
@@ -113,6 +117,27 @@ public class GradebookPanel extends JPanel {
         add(statusLabel, BorderLayout.SOUTH);
 
         refresh();
+    }
+
+    private void configureTableRenderer() {
+        DefaultTableCellRenderer renderer = new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+                Component component = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+
+                int modelRow = table.convertRowIndexToModel(row);
+                boolean active = (boolean) tableModel.getValueAt(modelRow, 0);
+
+                if (!isSelected) {
+                    component.setForeground(active ? table.getForeground() : Color.GRAY);
+                    component.setBackground(active ? table.getBackground() : new Color(235, 235, 235));
+                }
+
+                return component;
+            }
+        };
+
+        table.setDefaultRenderer(Object.class, renderer);
     }
 
     public void refresh() {
@@ -133,26 +158,36 @@ public class GradebookPanel extends JPanel {
                     gradebookManager.getGradebook(openedCourse);
             updateSummary(gradebook);
 
-            Object[] columns = new Object[scoredAssignments.size() + 4];
-            columns[0] = "Student ID";
-            columns[1] = "Student";
+            Object[] columns = new Object[scoredAssignments.size() + 5];
+
+            columns[0] = "Active";
+            columns[1] = "Student ID";
+            columns[2] = "Student";
 
             for (int i = 0; i < scoredAssignments.size(); i++) {
                 AssignmentColumn column = scoredAssignments.get(i);
                 DiscreteAssignment assignment = column.assignment();
-                columns[i + 2] = column.displayName()
-                        + " (" + formatPoints(assignment.getMaxPoints()) + ")";
+                columns[i + 3] = column.displayName() + " (" + formatPoints(assignment.getMaxPoints()) + ")";
             }
 
-            columns[scoredAssignments.size() + 2] = "Total";
-            columns[scoredAssignments.size() + 3] = "Letter";
+            columns[scoredAssignments.size() + 3] = "Total";
+            columns[scoredAssignments.size() + 4] = "Letter";
+
             tableModel.setColumnIdentifiers(columns);
+
+            // Hide the Active column from the displayed table
+            if (table.getColumnModel().getColumnCount() > 0) {
+                table.removeColumn(table.getColumnModel().getColumn(0));
+            }
+
             tableModel.setRowCount(0);
 
             for (StudentGrade studentGrade : gradebook) {
                 Object[] row = new Object[columns.length];
-                row[0] = studentGrade.student().getStudentId();
-                row[1] = studentGrade.student().getName();
+
+                row[0] = studentGrade.active();
+                row[1] = studentGrade.student().getStudentId();
+                row[2] = studentGrade.student().getName();
 
                 for (int i = 0; i < scoredAssignments.size(); i++) {
                     AssignmentColumn assignmentColumn =
@@ -162,21 +197,21 @@ public class GradebookPanel extends JPanel {
                             .get(assignment.getId());
 
                     if (assignmentColumn.dropped()) {
-                        row[i + 2] = "Dropped";
+                        row[i + 3] = "Dropped";
                     } else if (points == null) {
-                        row[i + 2] = "0 / "
+                        row[i + 3] = "0 / "
                                 + formatPoints(assignment.getMaxPoints());
                     } else {
-                        row[i + 2] = formatPoints(points) + " / "
+                        row[i + 3] = formatPoints(points) + " / "
                                 + formatPoints(assignment.getMaxPoints());
                     }
                 }
 
-                row[scoredAssignments.size() + 2] =
+                row[scoredAssignments.size() + 3] =
                         studentGrade.percent() == null
                                 ? "—"
                                 : formatPercent(studentGrade.percent());
-                row[scoredAssignments.size() + 3] =
+                row[scoredAssignments.size() + 4] =
                         studentGrade.letterGrade() == null
                                 ? "—"
                                 : studentGrade.letterGrade();
@@ -260,17 +295,19 @@ public class GradebookPanel extends JPanel {
             }
         }
 
-        String[] header = new String[tableModel.getColumnCount()];
-        for (int column = 0; column < header.length; column++) {
-            header[column] = tableModel.getColumnName(column);
+        // Exclude the hidden Active column (model column 0)
+        String[] header = new String[tableModel.getColumnCount() - 1];
+
+        for (int column = 1; column < tableModel.getColumnCount(); column++) {
+            header[column - 1] = tableModel.getColumnName(column);
         }
 
         List<String[]> rows = new ArrayList<>();
         for (int row = 0; row < tableModel.getRowCount(); row++) {
-            String[] values = new String[tableModel.getColumnCount()];
-            for (int column = 0; column < values.length; column++) {
+            String[] values = new String[tableModel.getColumnCount() - 1];
+            for (int column = 1; column < tableModel.getColumnCount(); column++) {
                 Object value = tableModel.getValueAt(row, column);
-                values[column] = value == null ? "" : value.toString();
+                values[column - 1] = value == null ? "" : value.toString();
             }
             rows.add(values);
         }

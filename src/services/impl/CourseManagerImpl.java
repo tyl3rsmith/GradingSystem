@@ -104,8 +104,8 @@ public class CourseManagerImpl implements CourseManager {
     public Course openCourse(int courseId) {
         Course course = getCourseById(courseId);
         try {
-            List<Student> students = studentDAO.getRoster(courseId);
-            course.setEnrollments(buildEnrollments(courseId, students));
+            List<Enrollment> enrollments = studentDAO.getAllEnrollments(courseId);
+            course.setEnrollments(buildEnrollments(courseId, enrollments));
             course.setTypes(assignmentDAO.findTypesByCourse(courseId));
             course.setAssignments(assignmentDAO.findByCourse(courseId));
             GradingScale scale = gradingScaleDAO.findByCourse(courseId);
@@ -116,27 +116,32 @@ public class CourseManagerImpl implements CourseManager {
         return course;
     }
 
-    private List<Enrollment> buildEnrollments(int courseId, List<Student> students) {
-        Map<String, String> notes = studentDAO.getRosterNotes(courseId);
-
+    private List<Enrollment> buildEnrollments(int courseId, List<Enrollment> existingEnrollments) {
         Map<String, Map<Integer, Double>> scoresByStudent = new HashMap<>();
+
         for (ScoreEntry entry : scoreDAO.getScores(courseId)) {
-            if (entry.points() == null) {
-                continue;
-            }
+            if (entry.points() == null) continue;
+
             scoresByStudent
                     .computeIfAbsent(entry.studentId(), ignored -> new HashMap<>())
                     .put(entry.assignmentId(), entry.points());
         }
 
         List<Enrollment> enrollments = new ArrayList<>();
-        for (Student student : students) {
-            enrollments.add(new Enrollment(
-                    student,
-                    notes.get(student.getStudentId()),
-                    scoresByStudent.getOrDefault(student.getStudentId(), Map.of())
-            ));
+
+        for (Enrollment enrollment : existingEnrollments) {
+            String studentId = enrollment.getStudent().getStudentId();
+
+            Enrollment updatedEnrollment = new Enrollment(
+                    enrollment.getStudent(),
+                    enrollment.getNotes(),
+                    scoresByStudent.getOrDefault(studentId, Map.of())
+            );
+
+            updatedEnrollment.setActive(enrollment.isActive());
+            enrollments.add(updatedEnrollment);
         }
+
         return enrollments;
     }
 

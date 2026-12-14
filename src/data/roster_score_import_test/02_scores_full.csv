@@ -1,0 +1,61 @@
+student_id,student_name,assignment_name,assignment_type,score
+10001,John Smith,Homework 1,Homework,96
+10001,John Smith,Homework 2,Homework,103
+10001,John Smith,Homework 3,Homework,70
+10001,John Smith,Midterm,Exam,83
+10002,Emily Johnson,Homework 1,Homework,97
+10002,Emily Johnson,Homework 2,Homework,64
+10002,Emily Johnson,Homework 3,Homework,
+10002,Emily Johnson,Midterm,Exam,74
+10003,Michael Brown,Homework 1,Homework,93
+10003,Michael Brown,Homework 2,Homework,97
+10003,Michael Brown,Homework 3,Homework,97
+10003,Michael Brown,Midterm,Exam,72
+10004,Sarah Davis,Homework 1,Homework,76
+10004,Sarah Davis,Homework 2,Homework,70
+10004,Sarah Davis,Homework 3,Homework,67
+10004,Sarah Davis,Midterm,Exam,77
+10005,James Wilson,Homework 1,Homework,66
+10005,James Wilson,Homework 2,Homework,65
+10005,James Wilson,Homework 3,Homework,62
+10005,James Wilson,Midterm,Exam,86
+10006,Olivia Martinez,Homework 1,Homework,93
+10006,Olivia Martinez,Homework 2,Homework,84
+10006,Olivia Martinez,Homework 3,Homework,72
+10006,Olivia Martinez,Midterm,Exam,63
+10007,Daniel Anderson,Homework 1,Homework,76
+10007,Daniel Anderson,Homework 2,Homework,75
+10007,Daniel Anderson,Homework 3,Homework,63
+10007,Daniel Anderson,Midterm,Exam,77
+10008,Sophia Taylor,Homework 1,Homework,79
+10008,Sophia Taylor,Homework 2,Homework,66
+10008,Sophia Taylor,Homework 3,Homework,72
+10008,Sophia Taylor,Midterm,Exam,85
+10009,Matthew Thomas,Homework 1,Homework,84
+10009,Matthew Thomas,Homework 2,Homework,88
+10009,Matthew Thomas,Homework 3,Homework,71
+10009,Matthew Thomas,Midterm,Exam,95
+10010,Ava Robinson,Homework 1,Homework,63
+10010,Ava Robinson,Homework 2,Homework,77
+10010,Ava Robinson,Homework 3,Homework,69
+10010,Ava Robinson,Midterm,Exam,81
+10011,Ethan Clark,Homework 1,Homework,94
+10011,Ethan Clark,Homework 2,Homework,88
+10011,Ethan Clark,Homework 3,Homework,78
+10011,Ethan Clark,Midterm,Exam,96
+10012,Mia Lewis,Homework 1,Homework,74
+10012,Mia Lewis,Homework 2,Homework,74
+10012,Mia Lewis,Homework 3,Homework,63
+10012,Mia Lewis,Midterm,Exam,66
+10013,Noah Walker,Homework 1,Homework,77
+10013,Noah Walker,Homework 2,Homework,85
+10013,Noah Walker,Homework 3,Homework,72
+10013,Noah Walker,Midterm,Exam,65
+10014,Isabella Hall,Homework 1,Homework,89
+10014,Isabella Hall,Homework 2,Homework,96
+10014,Isabella Hall,Homework 3,Homework,75
+10014,Isabella Hall,Midterm,Exam,87
+10015,Liam Young,Homework 1,Homework,84
+10015,Liam Young,Homework 2,Homework,69
+10015,Liam Young,Homework 3,Homework,86
+10015,Liam Young,Midterm,Exam,82

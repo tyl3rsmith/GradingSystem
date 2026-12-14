@@ -9,6 +9,7 @@ import services.GradeManager;
 import services.GradebookManager;
 import services.ImportResult;
 import services.RosterManager;
+import services.RosterPreview;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -18,6 +19,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.io.File;
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Objects;
 
@@ -311,16 +313,91 @@ public class CourseDetailFrame extends JFrame {
         File file = chooser.getSelectedFile();
 
         try {
-            ImportResult result = rosterManager.importRoster(
+            // Step 1: Preview changes without modifying the database.
+            RosterPreview preview = rosterManager.previewRoster(
                     course.getId(),
                     file.getAbsolutePath()
             );
+
+            // Step 2: Stop if the CSV contains errors.
+            if (preview.hasErrors()) {
+                StringBuilder message = new StringBuilder(
+                        "The roster CSV contains errors. No changes were made.\n\n"
+                );
+
+                for (String error : preview.errors()) {
+                    message.append("• ").append(error).append("\n");
+                }
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        new JScrollPane(new JTextArea(message.toString(), 12, 50)),
+                        "Roster preview failed",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            // Step 3: Show the proposed changes.
+            StringBuilder message = new StringBuilder()
+                    .append("Review the roster changes before applying them.\n\n")
+                    .append("Added: ").append(preview.addedIds().size()).append("\n")
+                    .append("Retained: ").append(preview.retainedIds().size()).append("\n")
+                    .append("Reactivated: ").append(preview.reactivatedIds().size()).append("\n")
+                    .append("Deactivated: ").append(preview.deactivatedIds().size()).append("\n\n");
+
+            appendPreviewSection(message, "Added students", preview.addedIds());
+            appendPreviewSection(message, "Retained students", preview.retainedIds());
+            appendPreviewSection(message, "Reactivated students", preview.reactivatedIds());
+            appendPreviewSection(message, "Deactivated students", preview.deactivatedIds());
+
+            JTextArea details = new JTextArea(message.toString(), 20, 55);
+            details.setEditable(false);
+            details.setLineWrap(true);
+            details.setWrapStyleWord(true);
+            details.setCaretPosition(0);
+
+            int choice = JOptionPane.showConfirmDialog(
+                    this,
+                    new JScrollPane(details),
+                    "Confirm roster reconciliation",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE
+            );
+
+            if (choice != JOptionPane.YES_OPTION) {
+                return;
+            }
+
+            // Step 4: Apply changes only after confirmation.
+            ImportResult result = rosterManager.applyRosterPreview(
+                    course.getId(),
+                    preview
+            );
+
             refreshRoster();
             gradebookPanel.refresh();
-            showImportResult("Roster import", result);
-        } catch (IOException | RuntimeException exception) {
-            showError("Could not import roster: " + exception.getMessage());
+
+            showImportResult("Roster reconciliation", result);
+
+        } catch (IOException | SQLException | RuntimeException exception) {
+            showError("Could not reconcile roster: " + exception.getMessage());
         }
+    }
+
+    private void appendPreviewSection(StringBuilder message, String heading, List<String> studentIds) {
+        message.append(heading).append(":\n");
+
+        if (studentIds.isEmpty()) {
+            message.append("  None\n\n");
+            return;
+        }
+
+        for (String studentId : studentIds) {
+            message.append("  • ").append(studentId).append("\n");
+        }
+
+        message.append("\n");
     }
 
     private void importScores() {

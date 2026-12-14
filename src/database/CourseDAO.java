@@ -11,4 +11,7 @@ public interface CourseDAO {
     boolean deleteCourse(int id) throws SQLException;
     List<Course> getCourses(int professorId) throws SQLException;
     Course findById(int id) throws SQLException;
+    void activateEnrollment(int courseId, String studentId) throws SQLException;
+    void deactivateEnrollment(int courseId, String studentId) throws SQLException;
+
 }

@@ -96,6 +96,8 @@ public final class SchemaInitializer {
                 }
             }
         }
+
+        ensureEnrollmentActiveColumn(conn);
         seedDefaultProfessor(conn);
     }
 
@@ -116,4 +118,29 @@ public final class SchemaInitializer {
             ps.executeUpdate();
         }
     }
+
+
+    private static void ensureEnrollmentActiveColumn(Connection conn) throws SQLException {
+        boolean columnExists = false;
+
+        try (Statement st = conn.createStatement(); ResultSet rs = st.executeQuery("PRAGMA table_info(enrollment)")) {
+
+            while (rs.next()) {
+                if ("active".equalsIgnoreCase(rs.getString("name"))) {
+                    columnExists = true;
+                    break;
+                }
+            }
+        }
+
+        if (!columnExists) {
+            try (Statement st = conn.createStatement()) {
+                st.execute("""
+                    ALTER TABLE enrollment
+                    ADD COLUMN active INTEGER NOT NULL DEFAULT 1
+                    """);
+            }
+        }
+    }
+
 }

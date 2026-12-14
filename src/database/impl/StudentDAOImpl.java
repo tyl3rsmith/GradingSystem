@@ -2,6 +2,7 @@ package database.impl;
 
 import database.DatabaseConnection;
 import database.StudentDAO;
+import model.Enrollment;
 import model.Student;
 
 import java.sql.Connection;
@@ -127,6 +128,77 @@ public class StudentDAOImpl implements StudentDAO {
             );
         }
     }
+
+
+    @Override
+    public List<Enrollment> getAllEnrollments(int courseId) {
+        String sql = """
+        SELECT s.student_id, s.name, s.email, e.notes, e.active
+        FROM enrollment e
+        JOIN student s ON e.student_id = s.student_id
+        WHERE e.course_id = ?
+        ORDER BY s.student_id
+        """;
+
+        List<Enrollment> enrollments = new ArrayList<>();
+
+        try {
+            Connection conn = DatabaseConnection.getConnection();
+
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setInt(1, courseId);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        Student student = new Student(
+                                rs.getString("student_id"),
+                                rs.getString("name"),
+                                rs.getString("email")
+                        );
+
+                        Enrollment enrollment = new Enrollment(
+                                student,
+                                rs.getString("notes"),
+                                Map.of() // this method retrieves enrollment information, not scores we can load separately
+                        );
+
+                        enrollment.setActive(rs.getBoolean("active"));
+                        enrollments.add(enrollment);
+                    }
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Database error while loading enrollments: " + e.getMessage(), e);
+        }
+
+        return enrollments;
+    }
+
+    @Override
+    public void deactivateEnrollment(int courseId, String studentId) {
+        String sql = """
+        UPDATE enrollment
+        SET active = 0
+        WHERE course_id = ? AND student_id = ?
+        """;
+
+        try {
+            Connection conn = DatabaseConnection.getConnection();
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setInt(1, courseId);
+                ps.setString(2, studentId);
+
+                int updated = ps.executeUpdate();
+                if (updated == 0) {
+                    throw new SQLException("Enrollment not found for student " + studentId);
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Database error while deactivating enrollment: " + e.getMessage(), e);
+        }
+    }
+
 
     private static String blankToNull(String s) {
         return s == null || s.isBlank() ? null : s;

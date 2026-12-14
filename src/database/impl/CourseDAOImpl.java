@@ -90,6 +90,43 @@ public class CourseDAOImpl implements CourseDAO {
         return courses;
     }
 
+
+    @Override
+    public void activateEnrollment(int courseId, String studentId) throws SQLException {
+        updateEnrollmentStatus(courseId, studentId, true);
+    }
+
+    @Override
+    public void deactivateEnrollment(int courseId, String studentId) throws SQLException {
+        updateEnrollmentStatus(courseId, studentId, false);
+    }
+
+    private void updateEnrollmentStatus(int courseId, String studentId, boolean active) throws SQLException {
+
+        String sql = """
+            UPDATE enrollment
+            SET active = ?
+            WHERE course_id = ? AND student_id = ?
+            """;
+
+        Connection db = DatabaseConnection.getConnection();
+
+        try (PreparedStatement pstmt = db.prepareStatement(sql)) {
+            pstmt.setInt(1, active ? 1 : 0);
+            pstmt.setInt(2, courseId);
+            pstmt.setString(3, studentId);
+
+            int updated = pstmt.executeUpdate();
+
+            if (updated == 0) {
+                throw new SQLException(
+                        "Enrollment not found for student " + studentId
+                );
+            }
+        }
+    }
+
+
     private static Course mapRow(ResultSet rs) throws SQLException {
         return new Course(
                 rs.getInt("id"),
