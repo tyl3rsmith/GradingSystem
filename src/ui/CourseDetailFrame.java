@@ -64,7 +64,7 @@ public class CourseDetailFrame extends JFrame {
         this.assignmentManager = Objects.requireNonNull(assignmentManager);
         this.gradebookPanel = new GradebookPanel(
                 course,
-                assignmentManager,
+                courseManager,
                 gradebookManager
         );
         this.onBack = Objects.requireNonNull(onBack);

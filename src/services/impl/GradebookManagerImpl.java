@@ -3,27 +3,18 @@ package services.impl;
 import model.Course;
 import model.Enrollment;
 import model.StudentGrade;
-import services.CourseManager;
 import services.GradeStrategy.GradeCalculator;
 import services.GradebookManager;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 public class GradebookManagerImpl implements GradebookManager {
-    private final CourseManager courseManager;
     private final GradeCalculator calculator = new GradeCalculator();
 
-    public GradebookManagerImpl(CourseManager courseManager) {
-        this.courseManager = Objects.requireNonNull(courseManager);
-    }
-
     @Override
-    public List<StudentGrade> getGradebook(int courseId) {
-        Course course = courseManager.openCourse(courseId);
-
+    public List<StudentGrade> getGradebook(Course course) {
         List<StudentGrade> gradebook = new ArrayList<>();
         for (Enrollment enrollment : course.getEnrollments()) {
             Map<Integer, Double> points = enrollment.getScores();

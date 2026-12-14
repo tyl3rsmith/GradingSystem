@@ -140,22 +140,21 @@ public class AssignmentManagerImpl implements AssignmentManager {
     }
 
     @Override
-    public void copyAssignmentsFrom(int sourceCourseId, int targetCourseId) {
-        if (sourceCourseId == targetCourseId) {
+    public void copyAssignmentsFrom(Course template, int targetCourseId) {
+        if (template.getId() == targetCourseId) {
             throw new IllegalArgumentException(
                     "Choose a different class as the assignment template."
             );
         }
 
         try {
-            Course sourceCourse = courseDAO.findById(sourceCourseId);
             Course targetCourse = courseDAO.findById(targetCourseId);
-            if (sourceCourse == null || targetCourse == null) {
+            if (targetCourse == null) {
                 throw new IllegalArgumentException(
-                        "The template or new class could not be found."
+                        "The new class could not be found."
                 );
             }
-            if (!sourceCourse.getWeightingMode()
+            if (!template.getWeightingMode()
                     .equals(targetCourse.getWeightingMode())) {
                 throw new IllegalArgumentException(
                         "The new class must use the template's weighting mode."
@@ -173,8 +172,7 @@ public class AssignmentManagerImpl implements AssignmentManager {
             }
 
             Map<Integer, Integer> typeIds = new HashMap<>();
-            for (AssignmentType sourceType
-                    : assignmentDAO.findTypesByCourse(sourceCourseId)) {
+            for (AssignmentType sourceType : template.getTypes()) {
                 int targetTypeId = createAssignmentType(
                         targetCourseId,
                         sourceType.getName(),
@@ -183,8 +181,7 @@ public class AssignmentManagerImpl implements AssignmentManager {
                 typeIds.put(sourceType.getId(), targetTypeId);
             }
 
-            for (Assignment assignment
-                    : assignmentDAO.findByCourse(sourceCourseId)) {
+            for (Assignment assignment : template.getAssignments()) {
                 copyAssignmentNode(
                         assignment,
                         targetCourseId,

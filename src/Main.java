@@ -41,7 +41,7 @@ void main() {
         GradeManager gradeManager =
                 new GradeManagerImpl(scoreDAO, courseManager);
         GradebookManager gradebookManager =
-                new GradebookManagerImpl(courseManager);
+                new GradebookManagerImpl();
 
         LoginFrame loginFrame = new LoginFrame(
                 loginManager,

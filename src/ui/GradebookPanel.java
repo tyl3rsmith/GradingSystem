@@ -6,7 +6,7 @@ import model.CompositeAssignment.ContinualAssignment;
 import model.CompositeAssignment.DiscreteAssignment;
 import model.Course;
 import model.StudentGrade;
-import services.AssignmentManager;
+import services.CourseManager;
 import services.GradebookManager;
 
 import javax.swing.*;
@@ -26,7 +26,7 @@ import java.util.Objects;
 
 public class GradebookPanel extends JPanel {
     private final Course course;
-    private final AssignmentManager assignmentManager;
+    private final CourseManager courseManager;
     private final GradebookManager gradebookManager;
 
     private final DefaultTableModel tableModel = new DefaultTableModel(
@@ -49,11 +49,11 @@ public class GradebookPanel extends JPanel {
 
     public GradebookPanel(
             Course course,
-            AssignmentManager assignmentManager,
+            CourseManager courseManager,
             GradebookManager gradebookManager
     ) {
         this.course = Objects.requireNonNull(course);
-        this.assignmentManager = Objects.requireNonNull(assignmentManager);
+        this.courseManager = Objects.requireNonNull(courseManager);
         this.gradebookManager = Objects.requireNonNull(gradebookManager);
 
         setLayout(new BorderLayout(0, 12));
@@ -117,9 +117,10 @@ public class GradebookPanel extends JPanel {
 
     public void refresh() {
         try {
+            Course openedCourse = courseManager.openCourse(course.getId());
+
             List<AssignmentColumn> scoredAssignments = new ArrayList<>();
-            for (Assignment assignment
-                    : assignmentManager.getAssignments(course.getId())) {
+            for (Assignment assignment : openedCourse.getAssignments()) {
                 collectDiscreteAssignments(
                         assignment,
                         "",
@@ -129,7 +130,7 @@ public class GradebookPanel extends JPanel {
             }
 
             List<StudentGrade> gradebook =
-                    gradebookManager.getGradebook(course.getId());
+                    gradebookManager.getGradebook(openedCourse);
             updateSummary(gradebook);
 
             Object[] columns = new Object[scoredAssignments.size() + 4];

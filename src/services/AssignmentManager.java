@@ -2,6 +2,7 @@ package services;
 
 import model.CompositeAssignment.Assignment;
 import model.CompositeAssignment.AssignmentType;
+import model.Course;
 
 import java.util.List;
 
@@ -47,7 +48,7 @@ public interface AssignmentManager {
             Double weight
     );
 
-    void copyAssignmentsFrom(int sourceCourseId, int targetCourseId);
+    void copyAssignmentsFrom(Course template, int targetCourseId);
 
     List<Assignment> getAssignments(int courseId);
 

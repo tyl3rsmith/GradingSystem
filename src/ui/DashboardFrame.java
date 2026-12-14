@@ -309,7 +309,7 @@ public class DashboardFrame extends JFrame {
             );
             if (template != null) {
                 assignmentManager.copyAssignmentsFrom(
-                        template.getId(),
+                        courseManager.openCourse(template.getId()),
                         createdCourseId
                 );
             }
