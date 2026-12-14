@@ -2,9 +2,13 @@ package model;
 
 import model.CompositeAssignment.Assignment;
 import model.CompositeAssignment.AssignmentType;
+import services.GradeStrategy.AssignmentWeightStrategy;
+import services.GradeStrategy.GradeStrategy;
+import services.GradeStrategy.TypeWeightStrategy;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class Course {
     private int id;
@@ -12,6 +16,7 @@ public class Course {
     private Semester semester;
     private int assignmentCount;
     private String weightingMode;
+    private final GradeStrategy gradeStrategy;
 
     private List<Enrollment> enrollments = new ArrayList<>();
     private List<AssignmentType> types = new ArrayList<>();
@@ -24,6 +29,13 @@ public class Course {
         this.semester = new Semester(semester, year);
         this.assignmentCount = assignmentCount;
         this.weightingMode = weightingMode;
+        this.gradeStrategy = "TYPE".equals(weightingMode)
+                ? new TypeWeightStrategy()
+                : new AssignmentWeightStrategy();
+    }
+
+    public Double calculateGrade(Map<Integer, Double> scores) {
+        return gradeStrategy.calculate(assignments, scores);
     }
 
     public String getName() {
