@@ -18,11 +18,12 @@ Semester is a small class that stores the term and year together, since they are
 always used and shown as a pair. The Professor class stores the professor who 
 logged in and holds the list of courses that professor owns.
 
-Each Enrollment connects one Student to one Course and holds that student's notes and
-scores for the course. Notes and scores are stored in the Enrollment instead of the 
-Student because they are about a student in one specific class, so the same student 
-can have different notes and scores in different classes. Student only stores the 
-student's ID, name, and email.
+Each Enrollment connects one Student to one Course and holds that student's notes,
+scores, and active status for the course. Notes and scores are stored in the Enrollment
+instead of the Student because they are about a student in one specific class, so the
+same student can have different notes and scores in different classes. An inactive
+enrollment means the student has been removed from the current roster, but their
+enrollment and historical grades are preserved.
 
 Assignments are built on the Assignment interface and the abstract AbstractAssignment
 class, which stores the name, type, weights, and dropped status that every assignment
@@ -32,11 +33,15 @@ that holds its own list of assignments. Each assignment belongs to an Assignment
 such as Homework or Exam, which stores the type's weight.
 
 GradingScale turns a percentage into a letter grade using a list of GradeBoundary 
-cutoffs, and BU's scale is used by default. StudentGrade stores one row of the 
-gradebook (a student, their points, their percentage, and their letter grade) and is 
-created again each time the gradebook is shown. ImportResult stores what happened 
-during a CSV import: how many rows were saved, and every error and warning with its 
-line number.
+cutoffs, and BU's scale is used by default. StudentGrade stores one row of the
+gradebook (a student, their points, their percentage, their letter grade, and
+whether they are active in the course) and is created again each time the
+gradebook is shown. ImportResult stores what happened during a CSV import:
+how many rows were saved, and every error and warning with its line number.
+RosterPreview stores the results of comparing an imported roster against the
+existing course roster. It separates students into added, retained, reactivated,
+and deactivated groups and also stores any validation errors. This allows the
+professor to review the roster changes before they are applied.
 
 The managers (CourseManager, AssignmentManager, RosterManager, GradeManager, 
 GradebookManager, and LoginManager) check that input is valid before anything is
@@ -82,14 +87,16 @@ object. DashboardFrame keeps that Professor, loads its courses with
 courseManager.loadCourses(professor), and fills the class list and the template 
 dropdown from professor.getCourses().
 
-When a class is opened, CourseManager.openCourse() builds the full Course object. 
-CourseDetailFrame fills the Roster tab from the course's Enrollments, showing each 
-student's information and notes. Each time the gradebook refreshes, GradebookPanel 
-opens the course once, creates a column for every assignment (including the 
-assignments inside each group), and gives the same Course to GradebookManager. 
-GradebookManager calls course.calculateGrade() for each student and returns the 
-StudentGrade rows, and the class average, median, and grade distribution chart are 
-calculated from those rows.
+When a class is opened, CourseManager.openCourse() builds the full Course object,
+including all enrollments, both active and inactive. CourseDetailFrame fills the
+Roster tab using only active enrollments, showing each student's information and notes.
+The gradebook includes all enrollments so historical grades remain visible.
+Inactive students appear grayed out to distinguish them from currently enrolled students.
+Each time the gradebook refreshes, GradebookPanel opens the course once, creates a column
+for every assignment (including the assignments inside each group), and gives the same
+Course to GradebookManager. GradebookManager calls course.calculateGrade() for each
+student and returns the StudentGrade rows, and the class average, median, and grade
+distribution chart are calculated from those rows. 
 
 Importing a roster or scores file goes through RosterManager or GradeManager, which 
 check every row and return an ImportResult. The screen shows it as a summary of what 
@@ -98,7 +105,12 @@ against the opened Course: it looks up the assignment by name in the course's
 assignments, and checks that the student is enrolled in the course. Creating a class 
 from a template opens the template as a Course and gives it to 
 AssignmentManager.copyAssignmentsFrom(), which copies its assignment types and 
-assignments, including groups and the assignments inside them.
+assignments, including groups and the assignments inside them. When a roster is imported,
+the system compares it with the existing enrollments. New students are added, existing
+active students are retained, previously inactive students are reactivated, and students
+missing from the imported roster are deactivated rather than deleted. This preserves their
+historical scores while keeping the active roster accurate. New score imports only accept
+students with active enrollments.
 
 The objects are copies of what is in the database at the moment they are loaded. A 
 change, such as an import, a new assignment, or an edited note, is saved through a 
@@ -110,11 +122,13 @@ data that is different from what is saved.
 Scalability:
 
 There is no set limit on the number of classes, students, assignment types, or 
-assignments. Rosters and scores are imported from CSV files of any length, and every 
-row is checked on its own, so a file with a few bad rows still saves all of its good 
-rows and reports exactly which lines had problems. Importing scores again replaces 
-the old scores, so the professor can import a corrected file at any point in the 
-semester.
+assignments. Rosters and scores are imported from CSV files of any length.
+Rosters and scores can be imported from CSV files of varying lengths.
+Each row is validated, and errors and warnings identify the specific lines that
+need attention. The score import validates the entire file before saving,
+preventing a partially imported set of scores when validation errors are found.
+Importing scores again replaces the old scores, so the professor can import a
+corrected file at any point in the semester.
 
 A continual group can hold any number of assignments, and because a group is itself 
 an Assignment, the model and database also allow groups inside other groups. The 

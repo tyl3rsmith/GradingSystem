@@ -38,6 +38,7 @@ GradeManager.java / GradeManagerImpl.java: Imports a scores CSV and checks every
 GradebookManager.java / GradebookManagerImpl.java: Builds the gradebook rows for an opened course
 LoginManager.java / LoginManagerImpl.java: Checks a username and password and returns the Professor
 ImportResult.java: Stores the number of rows saved and the errors and warnings from an import
+RosterPreview.java: Stores the results of validating and comparing an imported roster CSV against the course's existing roster
 
 ### database
 DatabaseConnection.java: Opens the shared SQLite connection and creates the data folder if needed
@@ -62,6 +63,7 @@ roster.csv: 15 students
 scores.csv: Homework 1-3 and a Midterm for each student
 scores_with_final_quiz.csv: Homework 1-3, Quiz 1-3, a Final Quiz, and a Midterm for each student
 
+### src/data/roster_score_import_test (demo files for reconciliation)
 
 ## Notes
 1. The system is built for a single professor. The database starts with one demo account
