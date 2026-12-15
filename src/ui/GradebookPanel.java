@@ -314,11 +314,19 @@ public class GradebookPanel extends JPanel {
 
         List<String[]> rows = new ArrayList<>();
         for (int row = 0; row < tableModel.getRowCount(); row++) {
+            // Skip inactive students.
+            boolean active = Boolean.TRUE.equals(tableModel.getValueAt(row, 0));
+
+            if (!active) { continue; }
+
+            // Exclude the hidden Active column from the CSV.
             String[] values = new String[tableModel.getColumnCount() - 1];
+
             for (int column = 1; column < tableModel.getColumnCount(); column++) {
                 Object value = tableModel.getValueAt(row, column);
                 values[column - 1] = value == null ? "" : value.toString();
             }
+
             rows.add(values);
         }
 
