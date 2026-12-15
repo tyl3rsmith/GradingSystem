@@ -440,6 +440,7 @@ public class CourseDetailFrame extends JFrame {
     private void showImportResult(String title, ImportResult result) {
         StringBuilder message = new StringBuilder()
                 .append("Saved: ").append(result.getSaved())
+                .append("\nSkipped: ").append(result.getSkipped())
                 .append("\nErrors: ").append(result.getErrors().size())
                 .append("\nWarnings: ").append(result.getWarnings().size());
 

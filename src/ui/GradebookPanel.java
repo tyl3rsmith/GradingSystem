@@ -349,9 +349,15 @@ public class GradebookPanel extends JPanel {
         Map<String, GradeBucketAccumulator> bucketAccumulators =
                 new HashMap<>();
 
-        for (StudentGrade studentGrade : gradebook) {
+        // Only active students contribute to class statistics.
+        List<StudentGrade> activeStudents = gradebook.stream()
+                .filter(StudentGrade::active)
+                .toList();
+
+        for (StudentGrade studentGrade : activeStudents) {
             Double percent = studentGrade.percent();
             String letter = studentGrade.letterGrade();
+
             if (percent == null || letter == null) {
                 continue;
             }
@@ -364,19 +370,24 @@ public class GradebookPanel extends JPanel {
 
         percentages.sort(Double::compareTo);
         int gradedCount = percentages.size();
+
         if (gradedCount == 0) {
             averageValue.setText("—");
             medianValue.setText("—");
-            gradedStudentsValue.setText("0 / " + gradebook.size());
+            gradedStudentsValue.setText("0 / " + activeStudents.size());
         } else {
             double average = percentages.stream()
                     .mapToDouble(Double::doubleValue)
                     .average()
                     .orElseThrow();
+
             double median = median(percentages);
+
             averageValue.setText(formatPercent(average));
             medianValue.setText(formatPercent(median));
-            gradedStudentsValue.setText(gradedCount + " / " + gradebook.size());
+            gradedStudentsValue.setText(
+                    gradedCount + " / " + activeStudents.size()
+            );
         }
 
         List<GradeBucket> buckets = bucketAccumulators.values().stream()
@@ -385,16 +396,19 @@ public class GradebookPanel extends JPanel {
                         .reversed()
                         .thenComparing(GradeBucket::letter))
                 .toList();
+
         distributionChart.setBuckets(buckets);
     }
 
     private static int countGradedStudents(List<StudentGrade> gradebook) {
         int count = 0;
+
         for (StudentGrade studentGrade : gradebook) {
-            if (studentGrade.percent() != null) {
+            if (studentGrade.active() && studentGrade.percent() != null) {
                 count++;
             }
         }
+
         return count;
     }
 

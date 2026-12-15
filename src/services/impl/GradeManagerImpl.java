@@ -97,8 +97,9 @@ public class GradeManagerImpl implements GradeManager {
                         + " assignment, but the file says " + typeName + ".");
                 continue;
             }
+
             if (!enrolledIds.contains(id)) {
-                result.addError(line, "Student " + id + " is not on the class roster.");
+                result.addSkipped();
                 continue;
             }
             if (!seen.add(id + "|" + assignment.getId())) {

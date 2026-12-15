@@ -37,7 +37,7 @@ cutoffs, and BU's scale is used by default. StudentGrade stores one row of the
 gradebook (a student, their points, their percentage, their letter grade, and
 whether they are active in the course) and is created again each time the
 gradebook is shown. ImportResult stores what happened during a CSV import:
-how many rows were saved, and every error and warning with its line number.
+how many rows were saved or skipped, and every error and warning with its line number.
 RosterPreview stores the results of comparing an imported roster against the
 existing course roster. It separates students into added, retained, reactivated,
 and deactivated groups and also stores any validation errors. This allows the
@@ -95,15 +95,20 @@ Inactive students appear grayed out to distinguish them from currently enrolled 
 Each time the gradebook refreshes, GradebookPanel opens the course once, creates a column
 for every assignment (including the assignments inside each group), and gives the same
 Course to GradebookManager. GradebookManager calls course.calculateGrade() for each
-student and returns the StudentGrade rows, and the class average, median, and grade
-distribution chart are calculated from those rows. 
+student and returns the StudentGrade rows. The class average, median, and grade distribution
+chart are calculated using only active students with grades, so students who have been
+removed from the roster do not affect the class statistics.
 
 Importing a roster or scores file goes through RosterManager or GradeManager, which 
-check every row and return an ImportResult. The screen shows it as a summary of what 
-was saved, along with each error and warning. The score import checks each row 
-against the opened Course: it looks up the assignment by name in the course's 
-assignments, and checks that the student is enrolled in the course. Creating a class 
-from a template opens the template as a Course and gives it to 
+check every row and return an ImportResult. The screen displays a summary of saved rows,
+skipped rows, errors, and warnings, including line numbers for errors and warnings.
+The score import checks each row against the opened Course: it looks up the assignment
+by name and verifies that the student has an active enrollment in the course. Rows belonging to
+students who are not on the active roster are skipped rather than treated as errors.
+This allows valid scores for active students to be imported without being blocked by rows for
+inactive or unrecognized students. The import still validates the remaining rows before saving, preventing
+a partially imported set of scores when validation errors are found.
+Creating a class from a template opens the template as a Course and gives it to 
 AssignmentManager.copyAssignmentsFrom(), which copies its assignment types and 
 assignments, including groups and the assignments inside them. When a roster is imported,
 the system compares it with the existing enrollments. New students are added, existing
