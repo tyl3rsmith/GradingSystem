@@ -2,6 +2,11 @@ package model;
 
 import java.util.Map;
 
+/**
+ * Represents a student's enrollment in a course, including their
+ * notes, assignment scores, and active enrollment status.
+ */
+
 public class Enrollment {
     private final Student student;
     private final String notes;

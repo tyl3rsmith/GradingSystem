@@ -1,5 +1,9 @@
 package model;
 
+/**
+ * Represents a student and stores their ID, name, and email address.
+ */
+
 public class Student {
 
     private String studentId;

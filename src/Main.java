@@ -21,7 +21,9 @@ import ui.LoginFrame;
 
 import javax.swing.SwingUtilities;
 
-void main() {
+/** Main Entry Point:
+ * creates the DAOs and managers, connects them, and opens the login window */
+ void main() {
     SwingUtilities.invokeLater(() -> {
         LoginManager loginManager =
                 new LoginManagerImpl(new ProfessorDAOImpl());

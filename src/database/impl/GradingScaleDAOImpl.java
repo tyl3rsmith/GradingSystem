@@ -12,6 +12,11 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Implements GradingScaleDAO to retrieve a course's grading scale
+ * from the database and convert its grade boundaries into a GradingScale.
+ */
+
 public class GradingScaleDAOImpl implements GradingScaleDAO {
 
     @Override

@@ -26,6 +26,11 @@ public class GradeManagerImpl implements GradeManager {
     private final CSVReader reader = new CSVReader();
     private final CSVValidator validator = new CSVValidator();
 
+    /**
+     * Handles score imports from CSV files by validating student IDs,
+     * assignments, and scores before saving them to the database.
+     */
+
     public GradeManagerImpl(ScoreDAO scoreDAO, CourseManager courseManager) {
         this.scoreDAO = scoreDAO;
         this.courseManager = courseManager;

@@ -1,5 +1,10 @@
 package model.CompositeAssignment;
 
+/**
+ * Provides common fields and methods for assignments, including their
+ * ID, name, type, weights, and dropped status.
+ */
+
 public abstract class AbstractAssignment implements Assignment {
     private final int id;
     private final String name;

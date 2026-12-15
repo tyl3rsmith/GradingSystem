@@ -14,6 +14,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Handles assignment creation, deletion, updates, and retrieval.
+ * It also manages continual assignment groups and copying assignment
+ * structures from one course to another.
+ */
+
 public class AssignmentManagerImpl implements AssignmentManager {
 
     private final AssignmentDAO assignmentDAO;

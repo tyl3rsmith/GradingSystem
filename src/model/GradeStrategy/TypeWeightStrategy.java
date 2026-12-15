@@ -7,6 +7,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Calculates a course grade by first calculating a weighted average
+ * within each assignment type, then combining the type averages using
+ * their assigned weights. Types without graded assignments are skipped.
+ */
+
 public class TypeWeightStrategy implements GradeStrategy {
 
     @Override

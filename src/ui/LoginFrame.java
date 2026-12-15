@@ -10,6 +10,14 @@ import java.util.Arrays;
 import java.util.Objects;
 import java.util.function.Consumer;
 
+/**
+ * Creates the professor sign-in window.
+ * It collects the username and password, passes them to LoginManager
+ * for authentication, and sends the authenticated Professor to the
+ * next screen through the login success callback. It also displays
+ * error messages when the login fails.
+ */
+
 public class LoginFrame extends JFrame {
     private final LoginManager loginManager;
     private final Consumer<Professor> onLoginSuccess;

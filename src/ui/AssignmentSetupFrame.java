@@ -15,6 +15,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * AssignmentSetupFrame provides the interface for managing a course's
+ * assignment types and assignments. It allows the professor to create
+ * and delete assignment types, add individual assignments and continual
+ * groups, organize nested child assignments, edit maximum points, and
+ * drop or restore assignments. It displays assignment weights based on
+ * the course's weighting mode and uses AssignmentManager to retrieve
+ * and update assignment data.
+ */
+
 public class AssignmentSetupFrame extends JFrame {
     private final Course course;
     private final AssignmentManager assignmentManager;

@@ -13,6 +13,12 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Implements CourseDAO to manage course records and enrollment status.
+ * Handles creating, deleting, and retrieving courses, as well as
+ * activating and deactivating student enrollments in the database.
+ */
+
 public class CourseDAOImpl implements CourseDAO {
     private static final String COURSE_COLUMNS = "c.id, c.name, c.semester, c.year, "
             + "(SELECT COUNT(*) FROM assignment a "

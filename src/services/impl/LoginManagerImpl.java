@@ -7,6 +7,11 @@ import services.LoginManager;
 import java.sql.SQLException;
 import java.util.Objects;
 
+/**
+ * Handles professor login by validating credentials and retrieving
+ * the professor's account through ProfessorDAO.
+ */
+
 public class LoginManagerImpl implements LoginManager {
     private final ProfessorDAO professorDAO;
 

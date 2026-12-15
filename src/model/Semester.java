@@ -1,5 +1,9 @@
 package model;
 
+/**
+ * Represents a semester by its academic term and year.
+ */
+
 public class Semester {
     private final String term;
     private final int year;

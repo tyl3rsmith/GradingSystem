@@ -17,6 +17,15 @@ import java.time.Year;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * DashboardFrame provides the main dashboard for the professor after
+ * logging in. It displays the professor's classes and allows them to
+ * create new classes, copy assignments from existing classes, open
+ * classes, delete classes, and log out. It uses the manager classes
+ * to load and modify course data and refreshes the class list when
+ * changes are made.
+ */
+
 public class DashboardFrame extends JFrame {
     private final Professor professor;
     private final CourseManager courseManager;

@@ -3,6 +3,11 @@ package model;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Represents a professor and stores their account information
+ * and the courses they manage.
+ */
+
 public class Professor {
 
     private int id;

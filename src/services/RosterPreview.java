@@ -4,6 +4,7 @@ import model.Student;
 
 import java.util.List;
 
+/** Stores the results of validating and comparing an imported roster CSV against the course's existing roster */
 public record RosterPreview(
         List<Student> importedStudents,
         List<String> addedIds,

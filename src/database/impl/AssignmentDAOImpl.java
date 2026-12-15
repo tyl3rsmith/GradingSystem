@@ -19,6 +19,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Implements AssignmentDAO to manage assignments and assignment types
+ * in the database. Handles creating, updating, deleting, and retrieving
+ * assignments, including nested continual assignment groups. It also
+ * rebuilds the assignment hierarchy and maps database records to
+ * the appropriate assignment objects.
+ */
+
 public class AssignmentDAOImpl implements AssignmentDAO {
 
     @Override

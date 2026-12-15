@@ -28,6 +28,12 @@ public class CourseManagerImpl implements CourseManager {
     private final GradingScaleDAO gradingScaleDAO;
     private final ScoreDAO scoreDAO;
 
+    /**
+     * Handles course creation, deletion, and loading. It also retrieves
+     * related course data, including enrollments, assignments, scores,
+     * and grading scales.
+     */
+
     public CourseManagerImpl(CourseDAO courseDAO, StudentDAO studentDAO, AssignmentDAO assignmentDAO, GradingScaleDAO gradingScaleDAO, ScoreDAO scoreDAO) {
         this.courseDAO = courseDAO;
         this.studentDAO = studentDAO;

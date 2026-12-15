@@ -10,6 +10,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Represents a course and stores its semester, enrollments, assignments,
+ * assignment types, and grading scale. It also calculates student grades
+ * using the grading strategy selected by the course's weighting mode.
+ */
+
 public class Course {
     private int id;
     private String name;

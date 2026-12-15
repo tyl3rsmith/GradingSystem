@@ -14,6 +14,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Implements StudentDAO to manage student records and course enrollments.
+ * Handles saving student information, enrolling and deactivating students,
+ * retrieving rosters and enrollment records, and managing student notes.
+ * All database operations are performed using SQLite.
+ */
+
 public class StudentDAOImpl implements StudentDAO {
 
     @Override

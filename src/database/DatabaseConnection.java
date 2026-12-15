@@ -8,6 +8,12 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+/**
+ * Manages the application's SQLite database connection.
+ * Creates the database directory, establishes the connection,
+ * enables foreign key constraints, and initializes the database schema.
+ */
+
 public class DatabaseConnection {
 
     private static final Path DB_DIR = Path.of("data");

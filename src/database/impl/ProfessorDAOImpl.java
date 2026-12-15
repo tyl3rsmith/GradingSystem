@@ -6,6 +6,11 @@ import model.Professor;
 
 import java.sql.*;
 
+/**
+ * Implements ProfessorDAO to retrieve professor account information
+ * from the database using a professor's username.
+ */
+
 public class ProfessorDAOImpl implements ProfessorDAO {
 
     @Override

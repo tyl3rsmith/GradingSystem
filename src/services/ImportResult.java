@@ -3,6 +3,11 @@ package services;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Stores the results of a CSV import, including the number of saved
+ * records and any errors or warnings.
+ */
+
 public class ImportResult {
 
     private int saved;

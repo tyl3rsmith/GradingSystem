@@ -6,6 +6,11 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+/**
+ * Initializes the SQLite database by creating the required tables,
+ * updating the enrollment schema when needed, and creating a default
+ * professor account if one does not already exist.
+ */
 
 public final class SchemaInitializer {
 

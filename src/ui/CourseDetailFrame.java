@@ -23,6 +23,15 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * CourseDetailFrame provides the main interface for managing an individual
+ * course. It displays the active student roster and provides access to the
+ * gradebook and assignment setup. It allows the professor to edit student
+ * notes, import roster and score CSV files, preview and confirm roster
+ * reconciliation changes, and view import results. It uses the manager
+ * classes to retrieve and update course, roster, assignment, and grade data.
+ */
+
 public class CourseDetailFrame extends JFrame {
     private final Course course;
     private final CourseManager courseManager;

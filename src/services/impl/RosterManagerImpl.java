@@ -22,6 +22,12 @@ import java.util.Set;
 import database.DatabaseConnection;
 import java.sql.Connection;
 
+/**
+ * Handles roster imports, student notes, and roster reconciliation.
+ * It validates CSV files, previews changes to the roster, and applies
+ * confirmed changes while preserving historical enrollment records.
+ */
+
 public class RosterManagerImpl implements RosterManager {
 
     private final StudentDAO studentDAO;

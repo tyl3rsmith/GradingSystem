@@ -1,5 +1,10 @@
 package model.CompositeAssignment;
 
+/**
+ * Represents an assignment category, storing its name and the
+ * weight it contributes to the overall course grade.
+ */
+
 public class AssignmentType {
     private final int id;
     private final String name; // homework, project, quiz

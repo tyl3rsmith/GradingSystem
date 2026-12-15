@@ -9,6 +9,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Calculates student percentages and letter grades to generate
+ * the gradebook for a course.
+ */
+
 public class GradebookManagerImpl implements GradebookManager {
 
     @Override

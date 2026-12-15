@@ -25,6 +25,16 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * GradebookPanel displays the students' assignment scores, overall
+ * percentages, and letter grades for a course. It loads the latest
+ * course data through CourseManager and obtains calculated gradebook
+ * entries through GradebookManager. It also displays class statistics
+ * (average, median, and grade distribution), distinguishes inactive
+ * students by graying out their rows, allows the professor to refresh
+ * the gradebook, and exports the gradebook to a CSV file.
+ */
+
 public class GradebookPanel extends JPanel {
     private final Course course;
     private final CourseManager courseManager;

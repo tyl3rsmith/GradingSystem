@@ -11,6 +11,12 @@ import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Implements ScoreDAO to manage student assignment scores.
+ * Handles saving and updating scores in the database and retrieving
+ * all scores associated with a course.
+ */
+
 public class ScoreDAOImpl implements ScoreDAO {
 
     @Override
